@@ -1,0 +1,57 @@
+package com.github.rhanjie.noticeboard.commands
+
+import com.github.rhanjie.noticeboard.NoticeBoard
+import org.bukkit.ChatColor
+import org.bukkit.command.Command
+import org.bukkit.command.CommandExecutor
+import org.bukkit.command.CommandSender
+import org.bukkit.entity.Player
+
+class PluginCommands : CommandExecutor {
+    override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
+        if (args.isEmpty())
+            return this.helpCommand(sender)
+
+        if (sender !is Player) {
+            sender.sendMessage("Tylko gracz może używać komend tego pluginu")
+
+            return false
+        }
+
+        when (args[0].toLowerCase()) {
+            "h", "help"         -> return this.helpCommand(sender)
+            "i", "info"         -> return this.infoCommand(sender)
+
+            else -> sender.sendMessage("${ChatColor.RED}Nieznana komenda!")
+        }
+
+        return false
+    }
+
+    private fun helpCommand(sender: CommandSender): Boolean {
+        val help = StringBuilder().apply {
+            append("--- [LISTA KOMEND] ---\n")
+            append("${ChatColor.GREEN}/nb help\n")
+            append("${ChatColor.GREEN}/nb info\n")
+        }
+
+        sender.sendMessage(help.toString())
+        return true
+    }
+
+    /******************************************************************************************************************/
+    private fun infoCommand(player: Player): Boolean {
+        //DO NOT MODIFY THIS METHOD
+
+        val help = StringBuilder().apply {
+            append("${ChatColor.WHITE}------ ${ChatColor.GREEN}NoticeBoard ${NoticeBoard.version}" +
+                    "(for minecraft ${ChatColor.GOLD}1.13.2${ChatColor.WHITE}) ------\n")
+            append("${ChatColor.GOLD}Author: ${ChatColor.WHITE}Marcin 'RhAnjiE' Dyla\n")
+            append("${ChatColor.GOLD}Github: ${ChatColor.WHITE}https://github.com/Rhanjie\n")
+            append("${ChatColor.GOLD}Linkedin: ${ChatColor.WHITE}https://linkedin.com/in/rhanjie/\n")
+        }
+
+        player.sendMessage(help.toString())
+        return true
+    }
+}

@@ -1,0 +1,12 @@
+name: NoticeBoard
+version: 1.0-SNAPSHOT
+author: RhAnjiE
+main: com.github.rhanjie.noticeboard.NoticeBoard
+api-version: 1.13
+
+commands:
+  nb:
+    description: Przedrostek dla ogólnych komend pluginu
+
+  stworztablice:
+    description: Stworz tablice ogloszen w miejscu kursora
