@@ -15,7 +15,7 @@ class CreateNoticeBoardCommand : CommandExecutor {
             return false
         }
 
-        if (!sender.hasPermission("NoticeBoard.Admin.CreateNoticeBoard")) {
+        if (!sender.hasPermission("NoticeBoard.Admin.Create")) {
             sender.sendMessage("${ChatColor.RED}Nie masz odpowiednich uprawnień, aby używać tej komendy!")
 
             return false

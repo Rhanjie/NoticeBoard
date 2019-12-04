@@ -1,8 +1,13 @@
 package com.github.rhanjie.noticeboard
 
+import com.github.rhanjie.mines.utilities.ConfigManager
+import com.github.rhanjie.mines.utilities.database.DatabaseManager
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
 import com.github.rhanjie.noticeboard.listeners.NoticeBoardClickListener
+import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
+import org.bukkit.Bukkit
+import org.bukkit.Location
 import org.bukkit.plugin.java.JavaPlugin
 
 class NoticeBoard : JavaPlugin() {
@@ -11,12 +16,43 @@ class NoticeBoard : JavaPlugin() {
         lateinit var version: String
     }
 
+    lateinit var databaseManager: DatabaseManager
+        private set
+
+    var noticeBoards = mutableMapOf<Location, NoticeBoardModel>()
+
     override fun onEnable() {
         access = this
         version = "1.0-SNAPSHOT"
 
+        ConfigManager.loadAll()
+
+        this.initMySQL()
         this.registerCommands()
         this.registerListeners()
+    }
+
+    private fun initMySQL() {
+        if (!this.isDatabaseDriverAvailable()) {
+            System.err.println("JDBC driver unavailable!")
+            this.server.pluginManager.disablePlugin(this)
+
+            return
+        }
+
+        if (!this.connectToDatabase()) {
+            System.err.println("Cannot load mysql database!")
+            this.pluginLoader.disablePlugin(this)
+
+            return
+        }
+
+        val createMineRegionsListTable =
+            "CREATE TABLE IF NOT EXISTS notice_boards(id int AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
+             "world_uuid varchar(100) NOT NULL, pos_x int NOT NULL, pos_y int NOT NULL, pos_z int NOT NULL) " +
+             "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+
+        databaseManager.updateQuery().setQuery(createMineRegionsListTable)!!.execute()
     }
 
     private fun registerCommands() {
@@ -28,5 +64,40 @@ class NoticeBoard : JavaPlugin() {
         val manager = this.server.pluginManager
 
         manager.registerEvents(NoticeBoardClickListener(), this)
+    }
+
+    private fun isDatabaseDriverAvailable(): Boolean {
+        return try {
+            Class.forName("com.mysql.jdbc.Driver")
+
+            true
+        }
+
+        catch (exception: ClassNotFoundException) {
+            exception.printStackTrace()
+
+            Bukkit.getPluginManager().disablePlugin(this)
+            false
+        }
+    }
+
+    private fun connectToDatabase(): Boolean {
+        val hostname = config.getString("MySQL.Hostname")
+        val port = config.getString("MySQL.Port")
+        val database = config.getString("MySQL.Database")
+        val username = config.getString("MySQL.Username")
+        val password = config.getString("MySQL.Password")
+
+        if (hostname == null || port == null || database == null || username == null || password == null) {
+            Bukkit.getPluginManager().disablePlugin(this)
+
+            return false
+
+        }
+
+        val connectionString = "jdbc:mysql://$hostname:$port/$database"
+        databaseManager = DatabaseManager(connectionString, username, password)
+
+        return true
     }
 }
