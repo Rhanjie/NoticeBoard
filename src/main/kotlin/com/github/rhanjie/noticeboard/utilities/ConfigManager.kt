@@ -1,8 +1,7 @@
-package com.github.rhanjie.mines.utilities
+package com.github.rhanjie.noticeboard.utilities
 
 import com.github.rhanjie.noticeboard.NoticeBoard
 import org.bukkit.Material
-import java.io.File
 import org.bukkit.configuration.file.FileConfiguration
 
 class ConfigManager {
@@ -19,7 +18,7 @@ class ConfigManager {
             if (!dataFolder.exists())
                 dataFolder.mkdir()
 
-            this.createDefaultConfigIfNotExist()
+            createDefaultConfigIfNotExist()
         }
 
         private fun createDefaultConfigIfNotExist() {

@@ -59,5 +59,13 @@ class UsefulMethods {
 
             return resultSet.next()
         }
+
+        fun getAllNoticeBoards(): ResultSet? {
+            val query = databaseManager.selectQuery()
+            query.setQuery("SELECT * FROM notice_boards;")
+            query.execute()
+
+            return query.resultSet;
+        }
     }
 }

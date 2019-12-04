@@ -1,14 +1,16 @@
 package com.github.rhanjie.noticeboard
 
-import com.github.rhanjie.mines.utilities.ConfigManager
-import com.github.rhanjie.mines.utilities.database.DatabaseManager
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
 import com.github.rhanjie.noticeboard.listeners.NoticeBoardClickListener
+import com.github.rhanjie.noticeboard.utilities.ConfigManager
+import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
+import com.github.rhanjie.noticeboard.utilities.database.DatabaseManager
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.plugin.java.JavaPlugin
+import java.util.*
 
 class NoticeBoard : JavaPlugin() {
     companion object {
@@ -30,6 +32,8 @@ class NoticeBoard : JavaPlugin() {
         this.initMySQL()
         this.registerCommands()
         this.registerListeners()
+
+        this.saveNoticeBoardsToCache()
     }
 
     private fun initMySQL() {
@@ -99,5 +103,29 @@ class NoticeBoard : JavaPlugin() {
         databaseManager = DatabaseManager(connectionString, username, password)
 
         return true
+    }
+
+    private fun saveNoticeBoardsToCache() {
+        val data = UsefulMethods.getAllNoticeBoards()
+        data?: return
+
+        while(data.next()) {
+            val x = data.getInt("pos_x").toDouble()
+            val y = data.getInt("pos_y").toDouble()
+            val z = data.getInt("pos_z").toDouble()
+
+            val uuid = data.getString("world_uuid")
+            val world = Bukkit.getWorld(UUID.fromString(uuid))
+
+            val location = Location(world, x, y, z)
+            if (noticeBoards.containsKey(location)) {
+                Bukkit.getLogger().warning("Znaleziono zdublowane " +
+                        "obiekty tablicy ogłoszeń w bazie danych!!")
+
+                continue
+            }
+
+            noticeBoards[location] = NoticeBoardModel()
+        }
     }
 }
