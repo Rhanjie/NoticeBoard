@@ -1,9 +1,9 @@
 package com.github.rhanjie.noticeboard.utilities.database
 
-import com.github.rhanjie.mines.utilities.database.Query
-import com.github.rhanjie.mines.utilities.database.SelectQuery
-import com.github.rhanjie.mines.utilities.database.Transaction
-import com.github.rhanjie.mines.utilities.database.UpdateQuery
+import com.github.rhanjie.noticeboard.utilities.database.Query
+import com.github.rhanjie.noticeboard.utilities.database.SelectQuery
+import com.github.rhanjie.noticeboard.utilities.database.Transaction
+import com.github.rhanjie.noticeboard.utilities.database.UpdateQuery
 import com.github.rhanjie.noticeboard.NoticeBoard
 import org.bukkit.Bukkit
 import java.sql.Connection

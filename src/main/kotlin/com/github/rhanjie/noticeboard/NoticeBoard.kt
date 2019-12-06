@@ -51,12 +51,19 @@ class NoticeBoard : JavaPlugin() {
             return
         }
 
-        val createMineRegionsListTable =
-            "CREATE TABLE IF NOT EXISTS notice_boards(id int AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
-             "world_uuid varchar(100) NOT NULL, pos_x int NOT NULL, pos_y int NOT NULL, pos_z int NOT NULL) " +
+        val createNoticeBoardsListTable =
+            "CREATE TABLE IF NOT EXISTS notice_boards(id INT AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
+             "world_uuid VARCHAR(100) NOT NULL, pos_x INT NOT NULL, pos_y INT NOT NULL, pos_z INT NOT NULL) " +
              "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
-        databaseManager.updateQuery().setQuery(createMineRegionsListTable)!!.execute()
+        databaseManager.updateQuery().setQuery(createNoticeBoardsListTable)!!.execute()
+
+        val createNoticeBoardQuestsListTable =
+            "CREATE TABLE IF NOT EXISTS notice_board_quests(id INT AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
+            "owner_id VARCHAR(100) NOT NULL, created_at DATETIME not null, remove_at DATETIME not null) " +
+            "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+
+        databaseManager.updateQuery().setQuery(createNoticeBoardQuestsListTable)!!.execute()
     }
 
     private fun registerCommands() {

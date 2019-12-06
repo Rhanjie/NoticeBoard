@@ -1,4 +1,4 @@
-package com.github.rhanjie.mines.utilities.database
+package com.github.rhanjie.noticeboard.utilities.database
 
 import java.sql.SQLException
 import java.sql.SQLTimeoutException

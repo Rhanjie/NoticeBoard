@@ -15,6 +15,8 @@ class TakeOrderListener : Listener {
     public fun onOrderClick(event: InventoryClickEvent) {
         val item = event.currentItem
 
+        //event.inventory
+
         if (item == null || item.type != Material.PAPER) {
             return
         }

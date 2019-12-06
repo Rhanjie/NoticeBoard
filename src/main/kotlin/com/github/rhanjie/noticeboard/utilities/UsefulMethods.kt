@@ -1,11 +1,12 @@
 package com.github.rhanjie.noticeboard.utilities
 
-import com.github.rhanjie.mines.utilities.database.UpdateQuery
+import com.github.rhanjie.noticeboard.utilities.database.UpdateQuery
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import java.sql.ResultSet
+import java.util.*
 
 class UsefulMethods {
     companion object {
@@ -33,6 +34,23 @@ class UsefulMethods {
 
             val noticeBoards = NoticeBoard.access.noticeBoards
             noticeBoards[location] = NoticeBoardModel()
+
+            return true
+        }
+
+        fun addQuest(playerUUID: String): Boolean {
+            val query = databaseManager.updateQuery() as UpdateQuery
+            val preparedStatement = query.setQuery(
+                "INSERT INTO notice_board_quests (owner_id, created_at, remove_at) " +
+                        "VALUES (?, now(), now()) " +
+                        "ON DUPLICATE KEY UPDATE owner_id = owner_id;")
+
+            preparedStatement ?: return false
+
+            preparedStatement.setString(1, playerUUID)
+            //preparedStatement.setTimestamp(2, )
+
+            query.execute()
 
             return true
         }
