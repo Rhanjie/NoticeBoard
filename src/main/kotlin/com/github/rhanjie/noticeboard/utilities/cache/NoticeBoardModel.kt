@@ -1,5 +1,6 @@
 package com.github.rhanjie.noticeboard.utilities.cache
 
+import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
@@ -25,8 +26,27 @@ class NoticeBoardModel constructor(val id: Int) {
             val data = item.itemMeta as ItemMeta
 
             //TODO: Rand quest and set information
-            data.setDisplayName("Testowe zadanie")
-            data.lore = listOf("Cel: Zabij 10 zombie", "Nagroda: 5 DIAMONDS")
+            val name = ConfigManager.getRandomQuestName()
+            val type = ConfigManager.questConfiguration!!.getString("Quests.$id.type")
+            val target = ConfigManager.questConfiguration!!.getString("Quests.$id.target")
+            val amount = ConfigManager.questConfiguration!!.getString("Quests.$id.amount")
+
+            var description = ""
+            if (type == "item")
+                description = "Zdobądź "
+            else if (type == "kill")
+                description = "Zabij "
+
+            description += "$target $amount"
+
+            var rewardInfo = "Nagroda: "
+            val rewardItems = ConfigManager.questConfiguration!!.getMapList("Quests.$id.amount") as Map<String, String>
+            for (rewardItem in rewardItems) {
+                rewardInfo += "${rewardItem.key} ${rewardItem.value}, "
+            }
+
+            data.setDisplayName(name)
+            data.lore = listOf(description, rewardInfo)
             data.addEnchant(Enchantment.BINDING_CURSE, 3, false)
 
             item.itemMeta = data

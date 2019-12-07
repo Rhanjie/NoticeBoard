@@ -1,12 +1,20 @@
 package com.github.rhanjie.noticeboard.utilities
 
 import com.github.rhanjie.noticeboard.NoticeBoard
-import org.bukkit.Material
+import com.sun.javafx.animation.TickCalculation.sub
+import org.bukkit.Bukkit
 import org.bukkit.configuration.file.FileConfiguration
+import org.bukkit.configuration.file.YamlConfiguration
+import java.io.File
+
 
 class ConfigManager {
     companion object {
         private var config: FileConfiguration = NoticeBoard.access.config
+        private var questsFile: File? = null
+        var questConfiguration: YamlConfiguration? = null
+        lateinit var quests: ArrayList<String>
+
 
         fun get(id: String): Any? {
             return config.get(id)
@@ -18,16 +26,35 @@ class ConfigManager {
             if (!dataFolder.exists())
                 dataFolder.mkdir()
 
-            createDefaultConfigIfNotExist()
+            this.createDefaultConfigIfNotExist()
+
+            questsFile = File(dataFolder.absolutePath, "messages.yml")
+            questConfiguration = YamlConfiguration.loadConfiguration(questsFile!!)
+            questConfiguration!!.options().copyDefaults(true)
+
+            //TODO: Only for tests
+            questConfiguration!!.addDefault("Quests.NazwaZlecenia.type", "item")
+            questConfiguration!!.addDefault("Quests.NazwaZlecenia.amount", "10")
+            questConfiguration!!.addDefault("Quests.NazwaZlecenia.target", "DIRT")
+            questConfiguration!!.addDefault("Quests.NazwaZlecenia.reward", mapOf(
+                "GRASS_BLOCK" to 10,
+                "STONE" to 5,
+                "DIAMOND" to 100
+            ))
+
+            questConfiguration!!.save(questsFile!!)
+
+            val section = questConfiguration!!.getConfigurationSection("Quests")
+            val keys: Set<String> = section!!.getKeys(false)
+            for (key in keys) {
+                Bukkit.getLogger().info("test: $key")
+
+                quests.add(key)
+            }
         }
 
         private fun createDefaultConfigIfNotExist() {
             config.options().copyDefaults(true)
-
-            val savableBlocks = listOf(
-                Material.GRASS_BLOCK.name, Material.DIRT.name, Material.BEACON.name,
-                Material.STONE.name, Material.GRANITE.name, Material.DIORITE.name, Material.ANDESITE.name,
-                Material.SAND.name, Material.SANDSTONE.name, Material.WATER.name, Material.LAVA.name)
 
             config.addDefault("MySQL.Hostname", "localhost")
             config.addDefault("MySQL.Port", "3306")
@@ -36,6 +63,10 @@ class ConfigManager {
             config.addDefault("MySQL.Password", "")
 
             NoticeBoard.access.saveConfig()
+        }
+
+        fun getRandomQuestName(): String {
+            return quests.random()
         }
     }
 }
