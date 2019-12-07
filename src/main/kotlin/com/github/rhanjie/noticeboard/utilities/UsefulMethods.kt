@@ -3,6 +3,7 @@ package com.github.rhanjie.noticeboard.utilities
 import com.github.rhanjie.noticeboard.utilities.database.UpdateQuery
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
+import com.github.rhanjie.noticeboard.utilities.database.SelectQuery
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import java.sql.ResultSet
@@ -32,23 +33,25 @@ class UsefulMethods {
 
             query.execute()
 
+            //TODO; Get record id
             val noticeBoards = NoticeBoard.access.noticeBoards
-            noticeBoards[location] = NoticeBoardModel()
+            val id = noticeBoards.size
+            noticeBoards[location] = NoticeBoardModel(id)
 
             return true
         }
 
-        fun addQuest(playerUUID: String): Boolean {
+        fun addQuest(noticeBoardId: Int, playerUUID: String): Boolean {
             val query = databaseManager.updateQuery() as UpdateQuery
             val preparedStatement = query.setQuery(
-                "INSERT INTO notice_board_quests (owner_id, created_at, remove_at) " +
-                        "VALUES (?, now(), now()) " +
-                        "ON DUPLICATE KEY UPDATE owner_id = owner_id;")
+                "INSERT INTO notice_board_quests (notice_board_id, owner_id, created_at, remove_at) " +
+                        "VALUES (?, ?, now(), now()) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
 
             preparedStatement ?: return false
 
-            preparedStatement.setString(1, playerUUID)
-            //preparedStatement.setTimestamp(2, )
+            preparedStatement.setInt(2, noticeBoardId)
+            preparedStatement.setString(2, playerUUID)
+            //preparedStatement.setTimestamp(3, )
 
             query.execute()
 
@@ -83,7 +86,7 @@ class UsefulMethods {
             query.setQuery("SELECT * FROM notice_boards;")
             query.execute()
 
-            return query.resultSet;
+            return query.resultSet
         }
     }
 }

@@ -60,8 +60,8 @@ class NoticeBoard : JavaPlugin() {
 
         val createNoticeBoardQuestsListTable =
             "CREATE TABLE IF NOT EXISTS notice_board_quests(id INT AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
-            "owner_id VARCHAR(100) NOT NULL, created_at DATETIME not null, remove_at DATETIME not null) " +
-            "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+            "notice_board_id int NOT NULL, owner_id VARCHAR(100) NOT NULL, created_at DATETIME not null, remove_at DATETIME not null, " +
+            "FOREIGN KEY(notice_board_id) REFERENCES notice_boards(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
         databaseManager.updateQuery().setQuery(createNoticeBoardQuestsListTable)!!.execute()
     }
@@ -132,7 +132,8 @@ class NoticeBoard : JavaPlugin() {
                 continue
             }
 
-            noticeBoards[location] = NoticeBoardModel()
+            //TODO; Get record id
+            noticeBoards[location] = NoticeBoardModel(noticeBoards.size)
         }
     }
 }

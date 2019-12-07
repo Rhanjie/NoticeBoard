@@ -8,8 +8,8 @@ import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 
-class NoticeBoardModel {
-    val size = 27
+class NoticeBoardModel constructor(val id: Int) {
+    private val size = 27
 
     val orders = ArrayList<ItemStack>()
     val window: Inventory = Bukkit.createInventory(
@@ -38,7 +38,11 @@ class NoticeBoardModel {
 
     public fun takeOrder(i: Int) {
         window.removeItem(orders[i])
-
         orders.removeAt(i)
+    }
+
+    public fun takeOrder(item: ItemStack) {
+        window.removeItem(item)
+        orders.remove(item)
     }
 }
