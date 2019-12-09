@@ -28,7 +28,7 @@ class ConfigManager {
 
             this.createDefaultConfigIfNotExist()
 
-            questsFile = File(dataFolder.absolutePath, "messages.yml")
+            questsFile = File(dataFolder.absolutePath, "quests.yml")
             questConfiguration = YamlConfiguration.loadConfiguration(questsFile!!)
             questConfiguration!!.options().copyDefaults(true)
 
@@ -44,6 +44,7 @@ class ConfigManager {
 
             questConfiguration!!.save(questsFile!!)
 
+            quests = ArrayList()
             val section = questConfiguration!!.getConfigurationSection("Quests")
             val keys: Set<String> = section!!.getKeys(false)
             for (key in keys) {

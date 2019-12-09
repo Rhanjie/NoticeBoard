@@ -2,67 +2,74 @@ package com.github.rhanjie.noticeboard.listeners
 
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
+import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryInteractEvent
 import org.bukkit.event.inventory.InventoryMoveItemEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 
 class TakeOrderListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
-    public fun onOrderClick(event: InventoryClickEvent) {
-        /*val item = event.currentItem
-
-        if (item == null || item.type != Material.PAPER) {
+    fun onOrderTake(event: InventoryClickEvent) {
+        val entity = event.whoClicked
+        if (entity !is Player) {
             return
         }
 
-        val player = event.whoClicked as Player
-        val data = item.itemMeta as ItemMeta
-        data.lore = listOf("Zabij Zombie", "0/10", "Wykonawca: ${player.name}")
+        val inventory = event.clickedInventory
+        inventory ?: return
 
-        player.inventory.setItemInMainHand(item)
-
-        event.currentItem = null
-        event.isCancelled = true*/
-
-        val item = ItemStack(Material.STONE, 1)
-        val data = item.itemMeta as ItemMeta
-        data.lore = listOf("Zabij Zombie", "0/10", "Wykonawca: ${ChatColor.GREEN}test")
-
-        (event.whoClicked as Player).inventory.setItemInMainHand(item)
-    }
-
-    @EventHandler(priority = EventPriority.NORMAL)
-    public fun onOrderTake(event: InventoryMoveItemEvent) {
-        val holder = event.destination.holder
-        if (holder !is Player) {
-            return
-        }
-
-        val location = holder.getTargetBlock(null, 10).location
+        val location = entity.getTargetBlock(null, 10).location
         val noticeBoards = NoticeBoard.access.noticeBoards
-
         if (!noticeBoards.containsKey(location)) {
             return
         }
 
-        val item = event.item
-        if (item.type != Material.PAPER) {
+        val noticeBoard = noticeBoards[location]!!
+        if (event.clickedInventory != noticeBoard.window) {
+            event.isCancelled = true
             return
         }
 
-        item.itemMeta?.lore?.add("Wykonawca: ${holder.name}")
+        if (entity.inventory.itemInMainHand.type != Material.AIR) {
+            entity.sendMessage("${ChatColor.RED}Musisz mieć wolną rękę, aby podjąć się zlecenia!")
 
-        val noticeBoardId = noticeBoards[location]!!.id
-        val playerUuid = holder.uniqueId.toString()
+            event.isCancelled = true
+            return
+        }
 
-        noticeBoards[location]!!.takeOrder(item)
+        val item = event.currentItem
+        if (item == null || item.type != Material.PAPER) {
+            return
+        }
+
+        event.isCancelled = true
+
+        noticeBoard.takeOrder(item)
+        inventory.remove(item)
+
+        val data = item.itemMeta!!
+        val lore = data.lore!!
+        lore.add("${ChatColor.BLUE}Wykonawca: ${ChatColor.GOLD}${entity.name}")
+        lore.add("${ChatColor.BLUE}Postęp: ${ChatColor.GOLD}2/10")
+
+        data.lore = lore
+        item.itemMeta = data
+
+        entity.inventory.setItemInMainHand(item)
+
+        val noticeBoardId = noticeBoard.id
+        val playerUuid = entity.uniqueId.toString()
+
         UsefulMethods.addQuest(noticeBoardId, playerUuid)
+        entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zlecenia ${ChatColor.GOLD}${data.displayName}${ChatColor.GREEN}!")
     }
 }

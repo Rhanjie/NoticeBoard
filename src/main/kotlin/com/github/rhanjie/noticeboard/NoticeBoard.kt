@@ -3,6 +3,8 @@ package com.github.rhanjie.noticeboard
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
 import com.github.rhanjie.noticeboard.listeners.NoticeBoardClickListener
+import com.github.rhanjie.noticeboard.listeners.NoticeBoardRemoveListener
+import com.github.rhanjie.noticeboard.listeners.TakeOrderListener
 import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
@@ -75,6 +77,8 @@ class NoticeBoard : JavaPlugin() {
         val manager = this.server.pluginManager
 
         manager.registerEvents(NoticeBoardClickListener(), this)
+        manager.registerEvents(NoticeBoardRemoveListener(), this)
+        manager.registerEvents(TakeOrderListener(), this)
     }
 
     private fun isDatabaseDriverAvailable(): Boolean {

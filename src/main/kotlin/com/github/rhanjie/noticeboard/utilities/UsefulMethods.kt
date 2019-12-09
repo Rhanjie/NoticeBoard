@@ -29,7 +29,7 @@ class UsefulMethods {
             preparedStatement.setString(1, uuid)
             preparedStatement.setInt(2, location.blockX)
             preparedStatement.setInt(3, location.blockY)
-            preparedStatement.setInt(3, location.blockZ)
+            preparedStatement.setInt(4, location.blockZ)
 
             query.execute()
 
@@ -49,7 +49,7 @@ class UsefulMethods {
 
             preparedStatement ?: return false
 
-            preparedStatement.setInt(2, noticeBoardId)
+            preparedStatement.setInt(1, noticeBoardId)
             preparedStatement.setString(2, playerUUID)
             //preparedStatement.setTimestamp(3, )
 
