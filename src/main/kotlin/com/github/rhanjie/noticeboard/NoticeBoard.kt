@@ -26,7 +26,7 @@ class NoticeBoard : JavaPlugin() {
         private set
 
     var noticeBoards = mutableMapOf<Location, NoticeBoardModel>()
-    var activeQuests = mutableMapOf<String, QuestModel>()
+    var activeQuests = mutableMapOf<Int, QuestModel>()
 
     override fun onEnable() {
         access = this
@@ -39,6 +39,7 @@ class NoticeBoard : JavaPlugin() {
         this.registerListeners()
 
         this.saveNoticeBoardsToCache()
+        this.saveActiveQuestsToCache()
     }
 
     private fun initMySQL() {
@@ -65,7 +66,8 @@ class NoticeBoard : JavaPlugin() {
 
         val createNoticeBoardQuestsListTable =
             "CREATE TABLE IF NOT EXISTS notice_board_quests(id INT AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
-            "notice_board_id int NOT NULL, owner_id VARCHAR(100) NOT NULL, created_at DATETIME not null, remove_at DATETIME not null, " +
+            "name VARCHAR(50) NOT NULL, notice_board_id INT NOT NULL, owner_id VARCHAR(100) NOT NULL, " +
+            "created_at DATETIME NOT NULL, remove_at DATETIME NOT NULL, " +
             "FOREIGN KEY(notice_board_id) REFERENCES notice_boards(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
         databaseManager.updateQuery().setQuery(createNoticeBoardQuestsListTable)!!.execute()
@@ -142,6 +144,22 @@ class NoticeBoard : JavaPlugin() {
 
             //TODO; Get record id
             noticeBoards[location] = NoticeBoardModel(noticeBoards.size)
+        }
+    }
+
+    private fun saveActiveQuestsToCache() {
+        val data = UsefulMethods.getAllActiveQuests()
+        data?: return
+
+        while(data.next()) {
+            val id = data.getInt("id")
+            val name = data.getString("name")
+            val playerUuid = data.getString("owner_id")
+
+            val quest = QuestModel(id, name)
+            quest.addPlayer(playerUuid)
+
+            activeQuests[id] = quest
         }
     }
 }

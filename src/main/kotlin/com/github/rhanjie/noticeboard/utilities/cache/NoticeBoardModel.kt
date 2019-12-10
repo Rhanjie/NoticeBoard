@@ -63,7 +63,7 @@ class NoticeBoardModel constructor(val id: Int) {
             data.lore = lore
             item.itemMeta = data
 
-            orders.add(QuestModel(item))
+            orders.add(QuestModel(name, item))
             window.addItem(item)
         }
     }

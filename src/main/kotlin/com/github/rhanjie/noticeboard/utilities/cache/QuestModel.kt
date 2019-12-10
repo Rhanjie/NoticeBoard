@@ -3,17 +3,10 @@ package com.github.rhanjie.noticeboard.utilities.cache
 import org.bukkit.Bukkit
 import org.bukkit.inventory.ItemStack
 
-class QuestModel constructor(val item: ItemStack) {
-    fun updateProgress(amount: Int) {
-        val data = item.itemMeta
-        data ?: return
+class QuestModel constructor(val id: Int, val name: String) {
+    var playerUuid = ""
 
-        data.setDisplayName("Test $amount")
-
-        item.itemMeta = data
-
-        Bukkit.getLogger().warning(" updateProgress ${item.itemMeta?.displayName}")
-
-        //TODO: Doesn't work
+    fun addPlayer(uuid: String) {
+        playerUuid = uuid
     }
 }

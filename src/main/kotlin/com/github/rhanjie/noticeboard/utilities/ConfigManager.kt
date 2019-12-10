@@ -50,7 +50,7 @@ class ConfigManager {
             val section = questConfiguration!!.getConfigurationSection("Quests")
             val keys: Set<String> = section!!.getKeys(false)
             for (key in keys) {
-                Bukkit.getLogger().info("test: $key")
+                Bukkit.getLogger().info("[NoticeBoard] Wczytano quest o nazwie: '$key'")
 
                 quests.add(key)
             }

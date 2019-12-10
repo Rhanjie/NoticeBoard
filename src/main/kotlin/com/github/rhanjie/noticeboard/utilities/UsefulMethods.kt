@@ -41,16 +41,17 @@ class UsefulMethods {
             return true
         }
 
-        fun addQuest(noticeBoardId: Int, playerUUID: String): Boolean {
+        fun addQuest(name: String, noticeBoardId: Int, playerUUID: String): Boolean {
             val query = databaseManager.updateQuery() as UpdateQuery
             val preparedStatement = query.setQuery(
-                "INSERT INTO notice_board_quests (notice_board_id, owner_id, created_at, remove_at) " +
-                        "VALUES (?, ?, now(), now()) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
+                "INSERT INTO notice_board_quests (notice_board_id, name, owner_id, created_at, remove_at) " +
+                        "VALUES (?, ?, ?, now(), now()) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
 
             preparedStatement ?: return false
 
-            preparedStatement.setInt(1, noticeBoardId)
-            preparedStatement.setString(2, playerUUID)
+            preparedStatement.setString(1, name)
+            preparedStatement.setInt(2, noticeBoardId)
+            preparedStatement.setString(3, playerUUID)
             //preparedStatement.setTimestamp(3, )
 
             query.execute()
@@ -84,6 +85,14 @@ class UsefulMethods {
         fun getAllNoticeBoards(): ResultSet? {
             val query = databaseManager.selectQuery()
             query.setQuery("SELECT * FROM notice_boards;")
+            query.execute()
+
+            return query.resultSet
+        }
+
+        fun getAllActiveQuests(): ResultSet? {
+            val query = databaseManager.selectQuery()
+            query.setQuery("SELECT * FROM notice_board_quests;")
             query.execute()
 
             return query.resultSet

@@ -16,6 +16,10 @@ repositories {
     maven {
         url = 'https://oss.sonatype.org/content/repositories/snapshots'
     }
+
+    maven {
+        url = 'https://repo.codemc.org/repository/maven-public/'
+    }
     
     mavenCentral()
     jcenter()
@@ -24,6 +28,7 @@ repositories {
 dependencies {
     compile "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
     compileOnly 'org.spigotmc:spigot-api:1.13.2-R0.1-SNAPSHOT'
+    compileOnly 'de.tr7zw:item-nbt-api-plugin:2.1.0'
     testCompile group: 'junit', name: 'junit', version: '4.12'
 
     compileOnly fileTree(include: ['*.jar'], dir: 'libs')
