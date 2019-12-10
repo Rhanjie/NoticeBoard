@@ -60,6 +60,7 @@ class UsefulMethods {
             preparedStatement.setString(1, quest.name)
             preparedStatement.setInt(2, noticeBoardId)
             preparedStatement.setString(3, playerUUID)
+            //TODO: Set lifetime
             //preparedStatement.setTimestamp(3, )
 
             query.execute()

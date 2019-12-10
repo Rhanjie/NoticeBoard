@@ -35,6 +35,8 @@ class TakeOrderListener : Listener {
             return
         }
 
+        //TODO: Check if the player has less quests than two
+
         if (entity.inventory.itemInMainHand.type != Material.AIR) {
             entity.sendMessage("${ChatColor.RED}Musisz mieć wolną rękę, aby podjąć się zlecenia!")
 
@@ -77,6 +79,7 @@ class TakeOrderListener : Listener {
 
         val itemNbt = NBTItem(item)
         itemNbt.setInteger("quest_id", id)
+        itemNbt.setString("quest_name", quest.name)
 
         noticeBoard.takeOrder(event.slot)
         entity.inventory.setItemInMainHand(item)
