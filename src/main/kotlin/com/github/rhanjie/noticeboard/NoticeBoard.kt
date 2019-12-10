@@ -127,6 +127,7 @@ class NoticeBoard : JavaPlugin() {
         data?: return
 
         while(data.next()) {
+            val id = data.getInt("id")
             val x = data.getInt("pos_x").toDouble()
             val y = data.getInt("pos_y").toDouble()
             val z = data.getInt("pos_z").toDouble()
@@ -142,8 +143,7 @@ class NoticeBoard : JavaPlugin() {
                 continue
             }
 
-            //TODO; Get record id
-            noticeBoards[location] = NoticeBoardModel(noticeBoards.size)
+            noticeBoards[location] = NoticeBoardModel(id)
         }
     }
 
@@ -156,9 +156,15 @@ class NoticeBoard : JavaPlugin() {
             val name = data.getString("name")
             val playerUuid = data.getString("owner_id")
 
-            val quest = QuestModel(id, name)
-            quest.addPlayer(playerUuid)
+            val quest = UsefulMethods.getQuestFromConfig(name)
+            if (quest == null) {
+                Bukkit.getLogger().severe("[NoticeBoard] Wczytano z bazy danych zadanie, " +
+                        "które nie jest zdefiniowane w pliku konfiguracyjnym!")
 
+                continue
+            }
+
+            quest.addPlayer(playerUuid)
             activeQuests[id] = quest
         }
     }

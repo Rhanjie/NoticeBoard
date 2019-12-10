@@ -3,11 +3,12 @@ package com.github.rhanjie.noticeboard.utilities
 import com.github.rhanjie.noticeboard.utilities.database.UpdateQuery
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
-import com.github.rhanjie.noticeboard.utilities.database.SelectQuery
+import com.github.rhanjie.noticeboard.utilities.cache.QuestModel
+import com.github.rhanjie.noticeboard.utilities.cache.QuestType
 import org.bukkit.Bukkit
+import org.bukkit.ChatColor
 import org.bukkit.Location
 import java.sql.ResultSet
-import java.util.*
 
 class UsefulMethods {
     companion object {
@@ -33,30 +34,49 @@ class UsefulMethods {
 
             query.execute()
 
-            //TODO; Get record id
+            val resultSet = preparedStatement.generatedKeys
+            if (resultSet.next()) {
+                Bukkit.getLogger().severe("Nie udało się zarejestrować tablicy ogłoszeń w bazie danych!")
+
+                return false
+            }
+
             val noticeBoards = NoticeBoard.access.noticeBoards
-            val id = noticeBoards.size
+
+            val id = resultSet.getInt("id")
             noticeBoards[location] = NoticeBoardModel(id)
 
             return true
         }
 
-        fun addQuest(name: String, noticeBoardId: Int, playerUUID: String): Boolean {
+        fun activateQuest(quest: QuestModel, noticeBoardId: Int, playerUUID: String): Int {
             val query = databaseManager.updateQuery() as UpdateQuery
             val preparedStatement = query.setQuery(
                 "INSERT INTO notice_board_quests (notice_board_id, name, owner_id, created_at, remove_at) " +
                         "VALUES (?, ?, ?, now(), now()) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
 
-            preparedStatement ?: return false
+            preparedStatement ?: return -1
 
-            preparedStatement.setString(1, name)
+            preparedStatement.setString(1, quest.name)
             preparedStatement.setInt(2, noticeBoardId)
             preparedStatement.setString(3, playerUUID)
             //preparedStatement.setTimestamp(3, )
 
             query.execute()
 
-            return true
+            val resultSet = preparedStatement.generatedKeys
+            if (resultSet.next()) {
+                Bukkit.getLogger().severe("Nie udało się zarejestrować zadania w bazie danych!")
+
+                return -1
+            }
+
+            val activeQuests = NoticeBoard.access.activeQuests
+
+            val id = resultSet.getInt("id")
+            activeQuests[id] = quest
+
+            return id
         }
 
         fun isThereNoticeBoard(location: Location): Boolean {
@@ -96,6 +116,41 @@ class UsefulMethods {
             query.execute()
 
             return query.resultSet
+        }
+
+        fun getQuestFromConfig(name: String): QuestModel? {
+            val config = NoticeBoard.access.config
+            val prefix = "Quests.$name"
+
+            val rawType = config.getString("$prefix.type")
+
+            val type: QuestType?
+            rawType ?: return null
+            type = when(rawType.toUpperCase()) {
+                "ITEM" -> QuestType.ITEM
+                "KILL" -> QuestType.KILL
+                else   -> null
+            }
+
+            type ?: return null
+
+            val targets = mutableMapOf<String, Int>()
+            val targetsSection = config.getConfigurationSection("$prefix.target")!!.getKeys(false)
+            for (target in targetsSection) {
+                val rewardAmount = config.getInt("$prefix.target.$target")
+
+                targets[target] = rewardAmount
+            }
+
+            val rewardItems = mutableMapOf<String, Int>()
+            val rewardsSection = config.getConfigurationSection("$prefix.reward")!!.getKeys(false)
+            for (rewardType in rewardsSection) {
+                val rewardAmount = config.getInt("$prefix.reward.$rewardType")
+
+                rewardItems[rewardType] = rewardAmount
+            }
+
+            return QuestModel(name, type, targets, rewardItems)
         }
     }
 }

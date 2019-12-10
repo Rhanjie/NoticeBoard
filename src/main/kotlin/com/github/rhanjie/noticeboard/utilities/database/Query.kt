@@ -3,6 +3,7 @@ package com.github.rhanjie.noticeboard.utilities.database
 import java.sql.PreparedStatement
 import java.sql.ResultSet
 import java.sql.SQLException
+import java.sql.Statement
 
 abstract class Query(var database: DatabaseManager) {
     var query: String? = null
@@ -16,7 +17,7 @@ abstract class Query(var database: DatabaseManager) {
     @Throws(SQLException::class)
     fun setQuery(query: String): PreparedStatement? {
         this.query = query
-        this.preparedStatement = this.database.getConnection().prepareStatement(query, 1)
+        this.preparedStatement = this.database.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS)
         return this.preparedStatement
     }
 }

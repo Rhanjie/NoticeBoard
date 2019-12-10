@@ -2,6 +2,7 @@ package com.github.rhanjie.noticeboard.listeners
 
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
+import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -9,6 +10,7 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
+
 
 class TakeOrderListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
@@ -46,10 +48,6 @@ class TakeOrderListener : Listener {
         }
 
         event.isCancelled = true
-
-        noticeBoard.getQuest(item)?.updateProgress(12345)
-
-        noticeBoard.takeOrder(item)
         inventory.remove(item)
 
         val data = item.itemMeta!!
@@ -60,12 +58,29 @@ class TakeOrderListener : Listener {
         data.lore = lore
         item.itemMeta = data
 
-        entity.inventory.setItemInMainHand(item)
-
         val noticeBoardId = noticeBoard.id
         val playerUuid = entity.uniqueId.toString()
+        val quest = noticeBoard.getQuest(event.slot)
 
-        UsefulMethods.addQuest(noticeBoardId, playerUuid)
+        if (quest == null) {
+            entity.sendMessage("${ChatColor.RED}Nie udało się zebrać zlecenia! Zgłoś ten błąd administratorowi!")
+
+            return
+        }
+
+        val id = UsefulMethods.activateQuest(quest, noticeBoardId, playerUuid)
+        if (id == -1) {
+            entity.sendMessage("${ChatColor.RED}Nie udało się zebrać zlecenia! Zgłoś ten błąd administratorowi!")
+
+            return
+        }
+
+        val itemNbt = NBTItem(item)
+        itemNbt.setInteger("quest_id", id)
+
+        noticeBoard.takeOrder(event.slot)
+        entity.inventory.setItemInMainHand(item)
+
         entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zlecenia ${ChatColor.GOLD}${data.displayName}${ChatColor.GREEN}!")
     }
 }

@@ -1,11 +1,12 @@
 package com.github.rhanjie.noticeboard.utilities.cache
 
-import org.bukkit.Bukkit
-import org.bukkit.inventory.ItemStack
+enum class QuestType { ITEM, KILL }
+class QuestModel constructor(
+    val name: String, val type: QuestType,
+    val targets: MutableMap<String, Int>,
+    val rewards: MutableMap<String, Int>) {
 
-class QuestModel constructor(val id: Int, val name: String) {
     var playerUuid = ""
-
     fun addPlayer(uuid: String) {
         playerUuid = uuid
     }
