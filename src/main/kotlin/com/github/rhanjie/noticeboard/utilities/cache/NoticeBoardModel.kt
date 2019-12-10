@@ -13,12 +13,16 @@ import org.bukkit.inventory.meta.ItemMeta
 class NoticeBoardModel constructor(val id: Int) {
     private val size = 27
 
-    private val orders = ArrayList<ItemStack>()
+    val orders = ArrayList<QuestModel>()
     val window: Inventory = Bukkit.createInventory(
         null, InventoryType.CHEST, "Tablica ogłoszeń")
 
     init {
         this.generateNewOrders()
+    }
+
+    fun getQuest(item: ItemStack): QuestModel? {
+        return orders.find { it.item == item }
     }
 
     fun generateNewOrders() {
@@ -31,46 +35,48 @@ class NoticeBoardModel constructor(val id: Int) {
 
             val name = ConfigManager.getRandomQuestName()
             val type = config.getString("Quests.$name.type")
-            val target = config.getString("Quests.$name.target")
-            val amount = config.getString("Quests.$name.amount")
 
-            data.setDisplayName("${ChatColor.GOLD}$name #$i")
-
-            var description = "${ChatColor.AQUA}"
-            if (type == "item")
-                description += "Zdobądź "
-            else if (type == "kill")
-                description += "Zabij "
-
-            description += "$amount $target!"
-
+            data.setDisplayName("${ChatColor.BLUE}$name #$i")
             val lore = mutableListOf<String>()
 
-            lore.add(description)
-            lore.add("${ChatColor.WHITE}Nagroda: ${ChatColor.GREEN}")
+            if (type == "item")
+                lore.add("${ChatColor.GOLD}Zdobądź:")
+            else if (type == "kill")
+                lore.add("${ChatColor.GOLD}Zabij:")
+
+            val targets = config.getConfigurationSection("Quests.$name.target")!!.getKeys(false)
+            for (target in targets) {
+                val rewardAmount = config.getInt("Quests.$name.target.$target")
+
+                lore.add("- ${ChatColor.BLUE}$rewardAmount $target")
+            }
+
+            lore.add("${ChatColor.GOLD}Nagroda:")
 
             val rewardItems = config.getConfigurationSection("Quests.$name.reward")!!.getKeys(false)
             for (rewardType in rewardItems) {
                 val rewardAmount = config.getInt("Quests.$name.reward.$rewardType")
 
-                lore.add("- ${ChatColor.GREEN}$rewardAmount $rewardType")
+                lore.add("- ${ChatColor.BLUE}$rewardAmount $rewardType")
             }
 
             data.lore = lore
             item.itemMeta = data
 
-            orders.add(item)
+            orders.add(QuestModel(item))
             window.addItem(item)
         }
     }
 
     fun takeOrder(i: Int) {
-        window.removeItem(orders[i])
+        window.removeItem(orders[i].item)
         orders.removeAt(i)
     }
 
     fun takeOrder(item: ItemStack) {
         window.removeItem(item)
-        orders.remove(item)
+
+        val order = orders.find { it.item == item }
+        orders.remove(order)
     }
 }

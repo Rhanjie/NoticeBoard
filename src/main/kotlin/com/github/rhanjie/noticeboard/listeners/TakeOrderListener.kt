@@ -2,19 +2,13 @@ package com.github.rhanjie.noticeboard.listeners
 
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
-import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryInteractEvent
-import org.bukkit.event.inventory.InventoryMoveItemEvent
-import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.meta.ItemMeta
 
 class TakeOrderListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
@@ -53,13 +47,15 @@ class TakeOrderListener : Listener {
 
         event.isCancelled = true
 
+        noticeBoard.getQuest(item)?.updateProgress(12345)
+
         noticeBoard.takeOrder(item)
         inventory.remove(item)
 
         val data = item.itemMeta!!
         val lore = data.lore!!
-        lore.add("${ChatColor.BLUE}Wykonawca: ${ChatColor.GOLD}${entity.name}")
-        lore.add("${ChatColor.BLUE}Postęp: ${ChatColor.GOLD}2/10")
+        lore.add("${ChatColor.GOLD}Postęp: ${ChatColor.GOLD}0/10")
+        lore.add("${ChatColor.GOLD}Wykonawca: ${ChatColor.BLUE}${entity.name}")
 
         data.lore = lore
         item.itemMeta = data

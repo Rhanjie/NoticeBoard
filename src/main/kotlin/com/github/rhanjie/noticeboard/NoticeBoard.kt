@@ -2,12 +2,14 @@ package com.github.rhanjie.noticeboard
 
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
+import com.github.rhanjie.noticeboard.listeners.MobKillListener
 import com.github.rhanjie.noticeboard.listeners.NoticeBoardClickListener
 import com.github.rhanjie.noticeboard.listeners.NoticeBoardRemoveListener
 import com.github.rhanjie.noticeboard.listeners.TakeOrderListener
 import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
+import com.github.rhanjie.noticeboard.utilities.cache.QuestModel
 import com.github.rhanjie.noticeboard.utilities.database.DatabaseManager
 import org.bukkit.Bukkit
 import org.bukkit.Location
@@ -24,6 +26,7 @@ class NoticeBoard : JavaPlugin() {
         private set
 
     var noticeBoards = mutableMapOf<Location, NoticeBoardModel>()
+    var activeQuests = mutableMapOf<String, QuestModel>()
 
     override fun onEnable() {
         access = this
@@ -79,6 +82,7 @@ class NoticeBoard : JavaPlugin() {
         manager.registerEvents(NoticeBoardClickListener(), this)
         manager.registerEvents(NoticeBoardRemoveListener(), this)
         manager.registerEvents(TakeOrderListener(), this)
+        manager.registerEvents(MobKillListener(), this)
     }
 
     private fun isDatabaseDriverAvailable(): Boolean {

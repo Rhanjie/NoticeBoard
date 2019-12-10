@@ -37,12 +37,11 @@ class CreateNoticeBoardCommand : CommandExecutor {
             return false
         }
 
-        block.type = Material.MAGENTA_STAINED_GLASS_PANE
+        location.block.type = Material.MAGENTA_STAINED_GLASS_PANE
 
-        //noticeBoards[block.location] = NoticeBoardModel(noticeBoards.size)
         UsefulMethods.addNoticeBoard(location)
-
         sender.sendMessage("${ChatColor.GREEN}Stworzyłeś tablicę ogłoszeń!")
+
         return true
     }
 }

@@ -33,10 +33,12 @@ class ConfigManager {
             questConfiguration!!.options().copyDefaults(true)
 
             //TODO: Only for tests
-            questConfiguration!!.addDefault("Quests.NazwaZlecenia.type", "item")
-            questConfiguration!!.addDefault("Quests.NazwaZlecenia.amount", "10")
-            questConfiguration!!.addDefault("Quests.NazwaZlecenia.target", "DIRT")
-            questConfiguration!!.addDefault("Quests.NazwaZlecenia.reward", mapOf(
+            questConfiguration!!.addDefault("Quests.TestZlecenia.type", "item")
+            questConfiguration!!.addDefault("Quests.TestZlecenia.target", mapOf(
+                "STONE" to 10,
+                "DIRT" to 5
+            ))
+            questConfiguration!!.addDefault("Quests.TestZlecenia.reward", mapOf(
                 "GRASS_BLOCK" to 10,
                 "STONE" to 5,
                 "DIAMOND" to 100
