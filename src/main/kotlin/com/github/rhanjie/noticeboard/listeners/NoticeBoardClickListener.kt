@@ -2,6 +2,7 @@ package com.github.rhanjie.noticeboard.listeners
 
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
+import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -16,15 +17,30 @@ class NoticeBoardClickListener: Listener {
 
         noticeBoard ?: return
 
+        val player = event.player
         val item = event.item
         if (item == null || item.type != Material.PAPER) {
-            val player = event.player
             player.openInventory(noticeBoard.window)
 
             return
         }
 
-        //TODO: Check if player completed quest
+        val activeQuests = NoticeBoard.access.activeQuests
+
+        if (item.type == Material.PAPER) {
+            val itemNbt = NBTItem(item)
+            val questId = itemNbt.getInteger("quest_id")
+
+            player.sendMessage("[DEBUG] Id Questa: '$questId'")
+
+            if (!activeQuests.containsKey(questId)) {
+                return
+            }
+
+            val quest = activeQuests[questId]
+
+            //TODO: Check if player completed quest
+        }
     }
 
     private fun onValidate(event: PlayerInteractEvent): NoticeBoardModel? {
@@ -41,10 +57,6 @@ class NoticeBoardClickListener: Listener {
         if (!noticeBoards.containsKey(block.location)) {
             return null
         }
-
-        /*if (!UsefulMethods.isThereNoticeBoard(block.location)) {
-            return null
-        }*/
 
         return noticeBoards[block.location]
     }

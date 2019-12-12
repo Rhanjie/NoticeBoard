@@ -1,7 +1,6 @@
 package com.github.rhanjie.noticeboard.utilities
 
 import com.github.rhanjie.noticeboard.NoticeBoard
-import com.sun.javafx.animation.TickCalculation.sub
 import org.bukkit.Bukkit
 import org.bukkit.configuration.file.FileConfiguration
 import org.bukkit.configuration.file.YamlConfiguration
@@ -61,7 +60,7 @@ class ConfigManager {
 
             config.addDefault("MySQL.Hostname", "localhost")
             config.addDefault("MySQL.Port", "3306")
-            config.addDefault("MySQL.Database", "fabled_kingdoms")
+            config.addDefault("MySQL.Database", "notice_board_plugin")
             config.addDefault("MySQL.Username", "root")
             config.addDefault("MySQL.Password", "")
 

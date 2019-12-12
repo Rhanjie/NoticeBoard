@@ -81,6 +81,10 @@ class TakeOrderListener : Listener {
         itemNbt.setInteger("quest_id", id)
         itemNbt.setString("quest_name", quest.name)
 
+        for (target in quest.targets) {
+            itemNbt.setInteger("quest_${target.key}", id)
+        }
+
         noticeBoard.takeOrder(event.slot)
         entity.inventory.setItemInMainHand(item)
 

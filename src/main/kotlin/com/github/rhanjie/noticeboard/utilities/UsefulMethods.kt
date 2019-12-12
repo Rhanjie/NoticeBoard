@@ -8,6 +8,7 @@ import com.github.rhanjie.noticeboard.utilities.cache.QuestType
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.Location
+import org.bukkit.inventory.ItemStack
 import java.sql.ResultSet
 
 class UsefulMethods {
@@ -152,6 +153,10 @@ class UsefulMethods {
             }
 
             return QuestModel(name, type, targets, rewardItems)
+        }
+
+        fun updateItemDescription(item: ItemStack, quest: QuestModel, newAmount: Int) {
+            //TODO: Finish it
         }
     }
 }
