@@ -11,13 +11,16 @@ import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
+import java.sql.ResultSet
+import java.sql.SQLException
+import java.time.LocalDateTime
 
 class NoticeBoardModel constructor(val id: Int) {
     private val size = 27
 
     private val orders = mutableMapOf<Int, QuestModel>()
     val window: Inventory = Bukkit.createInventory(
-        null, InventoryType.CHEST, "Tablica ogłoszeń")
+        null, InventoryType.CHEST, "${ChatColor.GREEN}Tablica ogłoszeń")
 
     init {
         this.generateNewOrders()
@@ -31,7 +34,23 @@ class NoticeBoardModel constructor(val id: Int) {
         return orders[slot]
     }
 
-    fun generateNewOrders() {
+    fun checkIfOrdersShouldBeRegenerated() {
+        //TODO: Not important thing in current moment
+        /*val currentTime = LocalDateTime.now()
+        val extraHours = 2L
+
+        val resultSet: ResultSet? = null
+        val time = resultSet?.getTimestamp("last_tax_date")?.toLocalDateTime()?.plusHours(extraHours)
+
+        if (currentTime.isAfter(time)) {
+
+        }*/
+    }
+
+    private fun generateNewOrders() {
+        orders.clear()
+        window.clear()
+
         for (i in 0..size) {
             val item = ItemStack(Material.PAPER, 1)
             val data = item.itemMeta as ItemMeta

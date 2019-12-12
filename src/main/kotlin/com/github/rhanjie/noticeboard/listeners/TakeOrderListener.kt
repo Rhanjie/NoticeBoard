@@ -24,7 +24,7 @@ class TakeOrderListener : Listener {
         inventory ?: return
 
         val location = entity.getTargetBlock(null, 10).location
-        val noticeBoards = NoticeBoard.access.noticeBoards
+        val noticeBoards = UsefulMethods.getNoticeBoards()
         if (!noticeBoards.containsKey(location)) {
             return
         }

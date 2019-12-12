@@ -2,10 +2,7 @@ package com.github.rhanjie.noticeboard
 
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
-import com.github.rhanjie.noticeboard.listeners.MobKillListener
-import com.github.rhanjie.noticeboard.listeners.NoticeBoardClickListener
-import com.github.rhanjie.noticeboard.listeners.NoticeBoardRemoveListener
-import com.github.rhanjie.noticeboard.listeners.TakeOrderListener
+import com.github.rhanjie.noticeboard.listeners.*
 import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
@@ -40,6 +37,17 @@ class NoticeBoard : JavaPlugin() {
 
         this.saveNoticeBoardsToCache()
         this.saveActiveQuestsToCache()
+
+        val minute = 1200L.toInt()
+        this.server.scheduler.scheduleSyncRepeatingTask(this, {
+            for (noticeBoard in noticeBoards.values) {
+                noticeBoard.checkIfOrdersShouldBeRegenerated()
+            }
+
+            for (quest in activeQuests.values) {
+                quest.checkIfExpired()
+            }
+        }, 0L, (minute * 15).toLong())
     }
 
     private fun initMySQL() {
@@ -84,6 +92,7 @@ class NoticeBoard : JavaPlugin() {
         manager.registerEvents(NoticeBoardClickListener(), this)
         manager.registerEvents(NoticeBoardRemoveListener(), this)
         manager.registerEvents(TakeOrderListener(), this)
+        manager.registerEvents(UpdateItemQuestListener(), this)
         manager.registerEvents(MobKillListener(), this)
     }
 
@@ -123,7 +132,7 @@ class NoticeBoard : JavaPlugin() {
     }
 
     private fun saveNoticeBoardsToCache() {
-        val data = UsefulMethods.getAllNoticeBoards()
+        val data = UsefulMethods.getAllNoticeBoardsFromDatabase()
         data?: return
 
         while(data.next()) {
@@ -148,13 +157,19 @@ class NoticeBoard : JavaPlugin() {
     }
 
     private fun saveActiveQuestsToCache() {
-        val data = UsefulMethods.getAllActiveQuests()
+        val data = UsefulMethods.getAllActiveQuestsFromDatabase()
         data?: return
 
         while(data.next()) {
             val id = data.getInt("id")
             val name = data.getString("name")
             val playerUuid = data.getString("owner_id")
+
+            if (activeQuests.containsKey(id)) {
+                Bukkit.getLogger().warning("Znaleziono zdublowane zadania w bazie danych!!")
+
+                continue
+            }
 
             val quest = UsefulMethods.getQuestFromConfig(name)
             if (quest == null) {

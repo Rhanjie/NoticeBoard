@@ -30,7 +30,7 @@ class CreateNoticeBoardCommand : CommandExecutor {
         val location = block.location
         location.y += 1
 
-        val noticeBoards = NoticeBoard.access.noticeBoards
+        val noticeBoards = UsefulMethods.getNoticeBoards()
         if (noticeBoards.containsKey(location)) {
             sender.sendMessage("${ChatColor.RED}Na podanej pozycji juz istnieje tablica ogłoszeń!")
 

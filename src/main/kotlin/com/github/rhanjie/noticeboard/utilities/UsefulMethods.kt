@@ -42,7 +42,7 @@ class UsefulMethods {
                 return false
             }
 
-            val noticeBoards = NoticeBoard.access.noticeBoards
+            val noticeBoards = plugin.noticeBoards
 
             val id = resultSet.getInt("id")
             noticeBoards[location] = NoticeBoardModel(id)
@@ -73,7 +73,7 @@ class UsefulMethods {
                 return -1
             }
 
-            val activeQuests = NoticeBoard.access.activeQuests
+            val activeQuests = plugin.activeQuests
 
             val id = resultSet.getInt("id")
             activeQuests[id] = quest
@@ -81,16 +81,14 @@ class UsefulMethods {
             return id
         }
 
-        fun isThereNoticeBoard(location: Location): Boolean {
-            location.world ?: return false
-
-            val query = databaseManager.selectQuery()
-            val preparedStatement = query.setQuery("SELECT * FROM notice_boards " +
-                    "WHERE world_uuid = ? AND pos_x = ? AND pos_y = ? AND pos_z = ?")
-
-            preparedStatement ?: return false
+        fun removeNoticeBoard(location: Location) {
+            val query = databaseManager.updateQuery() as UpdateQuery
+            val preparedStatement = query.setQuery(
+                "DELETE FROM notice_boards WHERE world_uuid = ? AND pos_x = ? AND pos_y = ? AND pos_z = ?;")
 
             val uuid: String = location.world?.uid.toString()
+
+            preparedStatement ?: return
             preparedStatement.setString(1, uuid)
             preparedStatement.setInt(2, location.blockX)
             preparedStatement.setInt(3, location.blockY)
@@ -98,13 +96,31 @@ class UsefulMethods {
 
             query.execute()
 
-            query.resultSet ?: return false
-            val resultSet = query.resultSet as ResultSet
-
-            return resultSet.next()
+            plugin.noticeBoards.remove(location)
         }
 
-        fun getAllNoticeBoards(): ResultSet? {
+        fun removeActiveQuest(id: Int) {
+            val query = databaseManager.updateQuery() as UpdateQuery
+            val preparedStatement = query.setQuery(
+                "DELETE FROM notice_board_quests WHERE id = ?")
+
+            preparedStatement ?: return
+            preparedStatement.setInt(1, id)
+
+            query.execute()
+
+            plugin.activeQuests.remove(id)
+        }
+
+        fun getActiveQuests(): MutableMap<Int, QuestModel> {
+            return plugin.activeQuests
+        }
+
+        fun getNoticeBoards(): MutableMap<Location, NoticeBoardModel> {
+            return plugin.noticeBoards
+        }
+
+        fun getAllNoticeBoardsFromDatabase(): ResultSet? {
             val query = databaseManager.selectQuery()
             query.setQuery("SELECT * FROM notice_boards;")
             query.execute()
@@ -112,7 +128,7 @@ class UsefulMethods {
             return query.resultSet
         }
 
-        fun getAllActiveQuests(): ResultSet? {
+        fun getAllActiveQuestsFromDatabase(): ResultSet? {
             val query = databaseManager.selectQuery()
             query.setQuery("SELECT * FROM notice_board_quests;")
             query.execute()
@@ -121,7 +137,7 @@ class UsefulMethods {
         }
 
         fun getQuestFromConfig(name: String): QuestModel? {
-            val config = NoticeBoard.access.config
+            val config = plugin.config
             val prefix = "Quests.$name"
 
             val rawType = config.getString("$prefix.type")
@@ -156,6 +172,16 @@ class UsefulMethods {
         }
 
         fun updateItemDescription(item: ItemStack, quest: QuestModel, newAmount: Int) {
+            //TODO: Finish it
+        }
+
+        fun getAllQuestNotesFromInventory(): List<ItemStack> {
+            //TODO: Finish it
+
+            return listOf()
+        }
+
+        fun updateItemQuestNoteNBT(note: ItemStack) {
             //TODO: Finish it
         }
     }

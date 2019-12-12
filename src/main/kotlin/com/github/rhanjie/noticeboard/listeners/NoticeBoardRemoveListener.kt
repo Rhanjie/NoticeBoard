@@ -1,6 +1,7 @@
 package com.github.rhanjie.noticeboard.listeners
 
 import com.github.rhanjie.noticeboard.NoticeBoard
+import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import org.bukkit.ChatColor
 import org.bukkit.Material
@@ -25,11 +26,8 @@ class NoticeBoardRemoveListener: Listener {
             return
         }
 
-        //TODO: Remove notice board from database
         val location = event.block.location
-
-        val noticeBoards = NoticeBoard.access.noticeBoards
-        noticeBoards.remove(location)
+        UsefulMethods.removeNoticeBoard(location)
     }
 
     private fun onValidate(event: BlockBreakEvent): Boolean {
@@ -38,7 +36,7 @@ class NoticeBoardRemoveListener: Listener {
             return false
         }
 
-        val noticeBoards = NoticeBoard.access.noticeBoards
+        val noticeBoards = UsefulMethods.getNoticeBoards()
         if (!noticeBoards.containsKey(block.location)) {
             return false
         }

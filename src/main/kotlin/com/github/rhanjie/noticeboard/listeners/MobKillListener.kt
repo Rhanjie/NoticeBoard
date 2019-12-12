@@ -1,6 +1,5 @@
 package com.github.rhanjie.noticeboard.listeners
 
-import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.QuestType
 import de.tr7zw.nbtapi.NBTItem
@@ -10,15 +9,14 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDeathEvent
-import org.bukkit.event.inventory.InventoryClickEvent
 
 class MobKillListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     fun onOrderTake(event: EntityDeathEvent) {
         val deadEntity = event.entity
-        val player = deadEntity.killer as? Player ?: return
+        val player = deadEntity.killer ?: return
 
-        val activeQuests = NoticeBoard.access.activeQuests
+        val activeQuests = UsefulMethods.getActiveQuests()
 
         val inventory = player.inventory
         val questNotes = inventory.all(Material.PAPER)

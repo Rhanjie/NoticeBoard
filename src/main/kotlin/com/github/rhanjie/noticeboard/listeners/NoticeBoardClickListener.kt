@@ -1,6 +1,7 @@
 package com.github.rhanjie.noticeboard.listeners
 
 import com.github.rhanjie.noticeboard.NoticeBoard
+import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.Material
@@ -14,7 +15,6 @@ class NoticeBoardClickListener: Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     public fun onNoticeBoardClick(event: PlayerInteractEvent) {
         val noticeBoard = this.onValidate(event)
-
         noticeBoard ?: return
 
         val player = event.player
@@ -25,21 +25,27 @@ class NoticeBoardClickListener: Listener {
             return
         }
 
-        val activeQuests = NoticeBoard.access.activeQuests
-
         if (item.type == Material.PAPER) {
             val itemNbt = NBTItem(item)
             val questId = itemNbt.getInteger("quest_id")
 
             player.sendMessage("[DEBUG] Id Questa: '$questId'")
+            questId ?: return
 
+            val activeQuests = UsefulMethods.getActiveQuests()
             if (!activeQuests.containsKey(questId)) {
                 return
             }
 
             val quest = activeQuests[questId]
+            quest ?: return
 
-            //TODO: Check if player completed quest
+            val isFinished = quest.checkProgressAndFinish(player, item)
+            if (!isFinished) {
+                return
+            }
+
+            UsefulMethods.removeActiveQuest(questId)
         }
     }
 
@@ -53,7 +59,7 @@ class NoticeBoardClickListener: Listener {
             return null
         }
 
-        val noticeBoards = NoticeBoard.access.noticeBoards
+        val noticeBoards = UsefulMethods.getNoticeBoards()
         if (!noticeBoards.containsKey(block.location)) {
             return null
         }
