@@ -3,9 +3,12 @@ package com.github.rhanjie.noticeboard.utilities.cache
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.Bukkit
+import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import java.util.*
+
 
 enum class QuestType { ITEM, KILL }
 class QuestModel constructor(
@@ -21,6 +24,41 @@ class QuestModel constructor(
 
     fun checkIfExpired() {
         //TODO: Not important thing in current moment
+    }
+
+    fun updateItemDescription(note: ItemStack) {
+        val data = note.itemMeta
+        data ?: return
+
+        val lore = mutableListOf<String>()
+
+        when(type) {
+            QuestType.ITEM -> lore.add("${ChatColor.GOLD}Zebrano:")
+            QuestType.KILL -> lore.add("${ChatColor.GOLD}Zabito:")
+        }
+
+        for (target in targets) {
+            val itemNbt = NBTItem(note)
+
+            val currentAmount = itemNbt.getInteger("quest_${target.key}")
+            currentAmount ?: continue
+
+            lore.add("${ChatColor.WHITE}- ${ChatColor.GREEN}$currentAmount${ChatColor.WHITE}/" +
+                    "${ChatColor.BLUE}${target.value} ${target.key.toLowerCase()}")
+        }
+
+        lore.add("${ChatColor.GOLD}Nagroda:")
+        for (reward in rewards) {
+            lore.add("${ChatColor.WHITE}- ${ChatColor.BLUE}${reward.value} ${reward.key.toLowerCase()}")
+        }
+
+        val player = Bukkit.getPlayer(UUID.fromString(playerUuid))
+        if (player != null) {
+            lore.add("${ChatColor.GOLD}Wykonawca: ${ChatColor.BLUE}${player.name}")
+        }
+
+        data.lore = lore
+        note.itemMeta = data
     }
 
     fun checkProgressAndFinish(player: Player, note: ItemStack): Boolean {

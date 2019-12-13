@@ -36,15 +36,14 @@ class UsefulMethods {
             query.execute()
 
             val resultSet = preparedStatement.generatedKeys
-            if (resultSet.next()) {
+            if (!resultSet.next()) {
                 Bukkit.getLogger().severe("Nie udało się zarejestrować tablicy ogłoszeń w bazie danych!")
 
                 return false
             }
 
             val noticeBoards = plugin.noticeBoards
-
-            val id = resultSet.getInt("id")
+            val id = resultSet.getInt(1)
             noticeBoards[location] = NoticeBoardModel(id)
 
             return true
@@ -53,7 +52,7 @@ class UsefulMethods {
         fun activateQuest(quest: QuestModel, noticeBoardId: Int, playerUUID: String): Int {
             val query = databaseManager.updateQuery() as UpdateQuery
             val preparedStatement = query.setQuery(
-                "INSERT INTO notice_board_quests (notice_board_id, name, owner_id, created_at, remove_at) " +
+                "INSERT INTO notice_board_quests (name, notice_board_id, owner_id, created_at, remove_at) " +
                         "VALUES (?, ?, ?, now(), now()) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
 
             preparedStatement ?: return -1
@@ -67,15 +66,16 @@ class UsefulMethods {
             query.execute()
 
             val resultSet = preparedStatement.generatedKeys
-            if (resultSet.next()) {
+            if (!resultSet.next()) {
                 Bukkit.getLogger().severe("Nie udało się zarejestrować zadania w bazie danych!")
 
                 return -1
             }
 
             val activeQuests = plugin.activeQuests
+            val id = resultSet.getInt(1)
 
-            val id = resultSet.getInt("id")
+            quest.addPlayer(playerUUID)
             activeQuests[id] = quest
 
             return id
@@ -137,9 +137,10 @@ class UsefulMethods {
         }
 
         fun getQuestFromConfig(name: String): QuestModel? {
-            val config = plugin.config
-            val prefix = "Quests.$name"
+            val config = ConfigManager.questConfiguration
+            config ?: return null
 
+            val prefix = "Quests.$name"
             val rawType = config.getString("$prefix.type")
 
             val type: QuestType?
@@ -169,10 +170,6 @@ class UsefulMethods {
             }
 
             return QuestModel(name, type, targets, rewardItems)
-        }
-
-        fun updateItemDescription(item: ItemStack, quest: QuestModel, newAmount: Int) {
-            //TODO: Finish it
         }
 
         fun getAllQuestNotesFromInventory(): List<ItemStack> {

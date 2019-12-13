@@ -3,6 +3,7 @@ package com.github.rhanjie.noticeboard.listeners
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import de.tr7zw.nbtapi.NBTItem
+import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -44,21 +45,12 @@ class TakeOrderListener : Listener {
             return
         }
 
-        val item = event.currentItem
+        var item = event.currentItem
         if (item == null || item.type != Material.PAPER) {
             return
         }
 
         event.isCancelled = true
-        inventory.remove(item)
-
-        val data = item.itemMeta!!
-        val lore = data.lore!!
-        lore.add("${ChatColor.GOLD}Postęp: ${ChatColor.GOLD}0/10")
-        lore.add("${ChatColor.GOLD}Wykonawca: ${ChatColor.BLUE}${entity.name}")
-
-        data.lore = lore
-        item.itemMeta = data
 
         val noticeBoardId = noticeBoard.id
         val playerUuid = entity.uniqueId.toString()
@@ -77,17 +69,22 @@ class TakeOrderListener : Listener {
             return
         }
 
+        inventory.remove(item)
+
         val itemNbt = NBTItem(item)
         itemNbt.setInteger("quest_id", id)
         itemNbt.setString("quest_name", quest.name)
 
         for (target in quest.targets) {
-            itemNbt.setInteger("quest_${target.key}", id)
+            itemNbt.setInteger("quest_${target.key}", 0)
         }
 
+        item = itemNbt.item
+
+        quest.updateItemDescription(item)
         noticeBoard.takeOrder(event.slot)
         entity.inventory.setItemInMainHand(item)
 
-        entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zlecenia ${ChatColor.GOLD}${data.displayName}${ChatColor.GREEN}!")
+        entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zlecenia ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
     }
 }

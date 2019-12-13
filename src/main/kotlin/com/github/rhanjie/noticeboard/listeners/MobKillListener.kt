@@ -3,6 +3,7 @@ package com.github.rhanjie.noticeboard.listeners
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.QuestType
 import de.tr7zw.nbtapi.NBTItem
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -12,7 +13,7 @@ import org.bukkit.event.entity.EntityDeathEvent
 
 class MobKillListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
-    fun onOrderTake(event: EntityDeathEvent) {
+    fun onEntityDeath(event: EntityDeathEvent) {
         val deadEntity = event.entity
         val player = deadEntity.killer ?: return
 
@@ -20,11 +21,13 @@ class MobKillListener : Listener {
 
         val inventory = player.inventory
         val questNotes = inventory.all(Material.PAPER)
+
         for (slot in questNotes) {
-            val item = slot.value
+            var item = slot.value
 
             val itemNbt = NBTItem(item)
             val questId = itemNbt.getInteger("quest_id")
+            questId ?: continue
 
             if (!activeQuests.containsKey(questId)) {
                 continue
@@ -42,14 +45,18 @@ class MobKillListener : Listener {
 
             val entityType = deadEntity.type.toString()
             val targets = quest.targets
-            if (targets.containsKey(entityType)) {
+            if (!targets.containsKey(entityType)) {
                 continue
             }
 
             val amount = itemNbt.getInteger("quest_$entityType") + 1
             itemNbt.setInteger("quest_$entityType", amount)
 
-            UsefulMethods.updateItemDescription(item, quest, amount)
+            item = itemNbt.item
+
+            quest.updateItemDescription(item)
+
+            player.inventory.setItem(slot.key, item)
         }
     }
 }
