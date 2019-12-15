@@ -16,13 +16,8 @@ import org.bukkit.event.inventory.InventoryClickEvent
 class TakeOrderListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     fun onOrderTake(event: InventoryClickEvent) {
-        val entity = event.whoClicked
-        if (entity !is Player) {
-            return
-        }
-
-        val inventory = event.clickedInventory
-        inventory ?: return
+        val entity = event.whoClicked as? Player ?: return
+        val inventory = event.clickedInventory ?: return
 
         val location = entity.getTargetBlock(null, 10).location
         val noticeBoards = UsefulMethods.getNoticeBoards()
@@ -85,6 +80,6 @@ class TakeOrderListener : Listener {
         noticeBoard.takeOrder(event.slot)
         entity.inventory.setItemInMainHand(item)
 
-        entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zlecenia ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
+        entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zadania ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
     }
 }

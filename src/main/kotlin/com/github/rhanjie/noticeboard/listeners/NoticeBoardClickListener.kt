@@ -4,6 +4,7 @@ import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import de.tr7zw.nbtapi.NBTItem
+import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -25,11 +26,9 @@ class NoticeBoardClickListener: Listener {
             return
         }
 
-        if (item.type == Material.PAPER) {
+        else if (item.type == Material.PAPER) {
             val itemNbt = NBTItem(item)
             val questId = itemNbt.getInteger("quest_id")
-
-            player.sendMessage("[DEBUG] Id Questa: '$questId'")
             questId ?: return
 
             val activeQuests = UsefulMethods.getActiveQuests()
@@ -42,10 +41,15 @@ class NoticeBoardClickListener: Listener {
 
             val isFinished = quest.checkProgressAndFinish(player, item)
             if (!isFinished) {
+                player.sendMessage("${ChatColor.RED}Nie spełniłeś wszystkich warunków, aby ukończyć to zadanie!")
+
                 return
             }
 
             UsefulMethods.removeActiveQuest(questId)
+
+            player.inventory.itemInMainHand.type = Material.AIR
+            player.sendMessage("${ChatColor.GREEN}Pomyślnie ukończyłeś zadanie ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
         }
     }
 

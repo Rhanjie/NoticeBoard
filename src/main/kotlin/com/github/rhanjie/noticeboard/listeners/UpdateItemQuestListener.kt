@@ -9,5 +9,7 @@ class UpdateItemQuestListener: Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     fun onOrderTake(event: InventoryOpenEvent) {
         //TODO: Soon
+
+
     }
 }

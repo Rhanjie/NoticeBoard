@@ -10,10 +10,10 @@ import java.io.File
 class ConfigManager {
     companion object {
         private var config: FileConfiguration = NoticeBoard.access.config
+        private lateinit var quests: ArrayList<String>
         private var questsFile: File? = null
-        var questConfiguration: YamlConfiguration? = null
-        lateinit var quests: ArrayList<String>
 
+        var questConfiguration: YamlConfiguration? = null
 
         fun get(id: String): Any? {
             return config.get(id)
@@ -30,19 +30,6 @@ class ConfigManager {
             questsFile = File(dataFolder.absolutePath, "quests.yml")
             questConfiguration = YamlConfiguration.loadConfiguration(questsFile!!)
             questConfiguration!!.options().copyDefaults(true)
-
-            //TODO: Only for tests
-            questConfiguration!!.addDefault("Quests.TestZlecenia.type", "item")
-            questConfiguration!!.addDefault("Quests.TestZlecenia.target", mapOf(
-                "STONE" to 10,
-                "DIRT" to 5
-            ))
-            questConfiguration!!.addDefault("Quests.TestZlecenia.reward", mapOf(
-                "GRASS_BLOCK" to 10,
-                "STONE" to 5,
-                "DIAMOND" to 100
-            ))
-
             questConfiguration!!.save(questsFile!!)
 
             quests = ArrayList()
@@ -60,7 +47,7 @@ class ConfigManager {
 
             config.addDefault("MySQL.Hostname", "localhost")
             config.addDefault("MySQL.Port", "3306")
-            config.addDefault("MySQL.Database", "notice_board_plugin")
+            config.addDefault("MySQL.Database", "noticeboard_plugin")
             config.addDefault("MySQL.Username", "root")
             config.addDefault("MySQL.Password", "")
 
