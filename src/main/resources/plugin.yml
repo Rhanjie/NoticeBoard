@@ -2,8 +2,8 @@ name: NoticeBoard
 version: 1.0-SNAPSHOT
 author: RhAnjiE
 main: com.github.rhanjie.noticeboard.NoticeBoard
-api-version: 1.13
-depend: [NBTAPI]
+api-version: "1.13"
+depend: [NBTAPI, ProtocolLib]
 
 commands:
   nb:

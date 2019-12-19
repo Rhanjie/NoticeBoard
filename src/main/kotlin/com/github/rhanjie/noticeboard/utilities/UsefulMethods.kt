@@ -136,7 +136,7 @@ class UsefulMethods {
             return query.resultSet
         }
 
-        fun getQuestFromConfig(name: String): QuestModel? {
+        fun getQuestFromConfig(id: Int, name: String): QuestModel? {
             val config = ConfigManager.questConfiguration
             config ?: return null
 
@@ -169,7 +169,7 @@ class UsefulMethods {
                 rewardItems[rewardType] = rewardAmount
             }
 
-            return QuestModel(name, type, targets, rewardItems)
+            return QuestModel(name, type, id, targets, rewardItems)
         }
 
         fun getAllQuestNotesFromInventory(): List<ItemStack> {

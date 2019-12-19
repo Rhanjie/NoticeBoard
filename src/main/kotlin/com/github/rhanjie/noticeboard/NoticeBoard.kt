@@ -1,5 +1,10 @@
 package com.github.rhanjie.noticeboard
 
+import com.comphenix.protocol.PacketType
+import com.comphenix.protocol.ProtocolLibrary
+import com.comphenix.protocol.events.PacketAdapter
+import com.comphenix.protocol.events.PacketEvent
+import com.comphenix.protocol.wrappers.EnumWrappers
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
 import com.github.rhanjie.noticeboard.listeners.*
@@ -12,6 +17,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.*
+
 
 class NoticeBoard : JavaPlugin() {
     companion object {
@@ -38,8 +44,33 @@ class NoticeBoard : JavaPlugin() {
         this.saveNoticeBoardsToCache()
         this.saveActiveQuestsToCache()
 
+        ProtocolLibrary.getProtocolManager().addPacketListener(object:PacketAdapter(this, PacketType.Play.Client.CLIENT_COMMAND) {
+            override fun onPacketReceiving(event: PacketEvent){
+                if (event.packet.clientCommands.read(0) == EnumWrappers.ClientCommand.OPEN_INVENTORY_ACHIEVEMENT) {
+                    val player = event.player
+
+                    //TODO: Update quest notes
+                    player.sendMessage("ProtocolLibrary onPacketReceiving")
+                }
+
+                event.player.sendMessage("ProtocolLibrary packetEvent")
+            }
+        })
+
+        ProtocolLibrary.getProtocolManager().addPacketListener(
+            object : PacketAdapter(this, PacketType.Play.Client.CHAT) {
+                override fun onPacketReceiving(event: PacketEvent) {
+                    val packet = event.packet
+                    val message = packet.strings.read(0)
+                    event.player.sendMessage("ProtocolLibrary [TEST] packetEvent! '$message'")
+                }
+            }
+        )
+
         val minute = 1200L.toInt()
         this.server.scheduler.scheduleSyncRepeatingTask(this, {
+            Bukkit.getLogger().info("[NoticeBoard] Sprawdzam, czy moge odswiezyc zlecenia w tablicy ogloszen!")
+
             for (noticeBoard in noticeBoards.values) {
                 noticeBoard.checkIfOrdersShouldBeRegenerated()
             }
@@ -47,19 +78,19 @@ class NoticeBoard : JavaPlugin() {
             for (quest in activeQuests.values) {
                 quest.checkIfExpired()
             }
-        }, 0L, (minute * 15).toLong())
+        }, (minute * 15).toLong(), (minute * 15).toLong())
     }
 
     private fun initMySQL() {
         if (!this.isDatabaseDriverAvailable()) {
-            System.err.println("JDBC driver unavailable!")
+            System.err.println("[NoticeBoard] Sterownik JDBC jest niedostępny!")
             this.server.pluginManager.disablePlugin(this)
 
             return
         }
 
         if (!this.connectToDatabase()) {
-            System.err.println("Cannot load mysql database!")
+            System.err.println("[NoticeBoard] Nie można połączyć się z bazą danych!")
             this.pluginLoader.disablePlugin(this)
 
             return
@@ -146,7 +177,7 @@ class NoticeBoard : JavaPlugin() {
 
             val location = Location(world, x, y, z)
             if (noticeBoards.containsKey(location)) {
-                Bukkit.getLogger().warning("Znaleziono zdublowane " +
+                Bukkit.getLogger().warning("[NoticeBoard] Znaleziono zdublowane " +
                         "obiekty tablicy ogłoszeń w bazie danych!!")
 
                 continue
@@ -162,16 +193,17 @@ class NoticeBoard : JavaPlugin() {
 
         while(data.next()) {
             val id = data.getInt("id")
+            val noticeBoardId = data.getInt("notice_board_id")
             val name = data.getString("name")
             val playerUuid = data.getString("owner_id")
 
             if (activeQuests.containsKey(id)) {
-                Bukkit.getLogger().warning("Znaleziono zdublowane zadania w bazie danych!!")
+                Bukkit.getLogger().warning("[NoticeBoard] Znaleziono zdublowane zadania w bazie danych!!")
 
                 continue
             }
 
-            val quest = UsefulMethods.getQuestFromConfig(name)
+            val quest = UsefulMethods.getQuestFromConfig(noticeBoardId, name)
             if (quest == null) {
                 Bukkit.getLogger().severe("[NoticeBoard] Wczytano z bazy danych zadanie, " +
                         "które nie jest zdefiniowane w pliku konfiguracyjnym!")

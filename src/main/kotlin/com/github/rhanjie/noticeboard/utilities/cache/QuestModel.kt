@@ -14,6 +14,7 @@ enum class QuestType { ITEM, KILL }
 class QuestModel constructor(
     val name: String,
     val type: QuestType,
+    val noticeBoardId: Int,
     val targets: MutableMap<String, Int>,
     val rewards: MutableMap<String, Int>) {
 
@@ -22,8 +23,10 @@ class QuestModel constructor(
         playerUuid = uuid
     }
 
-    fun checkIfExpired() {
+    fun checkIfExpired(): Boolean {
         //TODO: Not important thing in current moment
+
+        return false
     }
 
     fun updateItemDescription(note: ItemStack) {

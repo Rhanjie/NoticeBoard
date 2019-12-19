@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerInteractEvent
+import org.bukkit.inventory.ItemStack
 
 class NoticeBoardClickListener: Listener {
     @EventHandler(priority = EventPriority.NORMAL)
@@ -39,6 +40,12 @@ class NoticeBoardClickListener: Listener {
             val quest = activeQuests[questId]
             quest ?: return
 
+            if (noticeBoard.id != quest.noticeBoardId) {
+                player.sendMessage("${ChatColor.RED}Zlecenie nie było wystawione na tej tablicy ogłoszeń!")
+
+                return
+            }
+
             val isFinished = quest.checkProgressAndFinish(player, item)
             if (!isFinished) {
                 player.sendMessage("${ChatColor.RED}Nie spełniłeś wszystkich warunków, aby ukończyć to zadanie!")
@@ -47,8 +54,8 @@ class NoticeBoardClickListener: Listener {
             }
 
             UsefulMethods.removeActiveQuest(questId)
+            player.inventory.setItemInMainHand(ItemStack(Material.AIR))
 
-            player.inventory.itemInMainHand.type = Material.AIR
             player.sendMessage("${ChatColor.GREEN}Pomyślnie ukończyłeś zadanie ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
         }
     }

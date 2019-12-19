@@ -59,7 +59,7 @@ class NoticeBoardModel constructor(val id: Int) {
             config ?: return
 
             val name = ConfigManager.getRandomQuestName()
-            val quest = UsefulMethods.getQuestFromConfig(name)
+            val quest = UsefulMethods.getQuestFromConfig(id, name)
             quest ?: return
 
             data.setDisplayName("${ChatColor.BLUE}${quest.name} #$i")

@@ -13,13 +13,10 @@ class UpdateItemQuestListener: Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     fun onInventoryOpen(event: InventoryOpenEvent) {
         val player = event.player
-
-        player.sendMessage("onInventoryOpen")
-
-        val activeQuests = UsefulMethods.getActiveQuests()
-
         val inventory = player.inventory
         val questNotes = inventory.all(Material.PAPER)
+
+        val activeQuests = UsefulMethods.getActiveQuests()
 
         for (slot in questNotes) {
             var item = slot.value
@@ -52,15 +49,22 @@ class UpdateItemQuestListener: Listener {
                     sum += foundItem.value.amount
                 }
 
-                player.sendMessage("sum = $sum")
                 itemNbt.setInteger("quest_${target.key}", sum)
             }
 
             item = itemNbt.item
 
             quest.updateItemDescription(item)
-
             player.inventory.setItem(slot.key, item)
         }
     }
+
+    /*
+        class PacketMapChunk(chunk: org.bukkit.Chunk) {
+        private val chunk: Chunk = (chunk as CraftChunk).handle
+
+        fun send(player: Player) {
+           (player as CraftPlayer).handle.playerConnection.sendPacket(PacketPlayOutMapChunk(chunk, 20))
+        }
+    */
 }
