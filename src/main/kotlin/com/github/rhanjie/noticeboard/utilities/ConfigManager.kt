@@ -51,8 +51,8 @@ class ConfigManager {
             config.addDefault("MySQL.Username", "root")
             config.addDefault("MySQL.Password", "")
 
-            config.addDefault("NoticeBoard.ResetNoticesTime", 2)
-            config.addDefault("NoticeBoard.NoticeAmount", 2)
+            config.addDefault("NoticeBoard.ResetNoticesTime", 6)
+            config.addDefault("NoticeBoard.NoticeAmount", 12)
             config.addDefault("NoticeBoard.PlayerMaxQuests", 2)
             config.addDefault("NoticeBoard.QuestExpireTime", 2)
 

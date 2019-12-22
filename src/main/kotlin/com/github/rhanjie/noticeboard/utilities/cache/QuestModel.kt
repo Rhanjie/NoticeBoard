@@ -7,6 +7,7 @@ import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import java.time.LocalTime
 import java.util.*
 
 enum class QuestType { ITEM, KILL }
@@ -19,14 +20,12 @@ class QuestModel constructor(
     val rewards: MutableMap<String, Int>) {
 
     var playerUuid = ""
-    fun addPlayer(uuid: String) {
-        playerUuid = uuid
-    }
+    var expireTime: LocalTime? = null
 
     fun checkIfExpired(): Boolean {
-        //TODO: Not important thing in current moment
+        expireTime ?: return false
 
-        return false
+        return LocalTime.now().isAfter(expireTime)
     }
 
     fun updateItemDescription(note: ItemStack) {
@@ -68,6 +67,12 @@ class QuestModel constructor(
             lore.add("${ChatColor.GOLD}Wykonawca: ${ChatColor.BLUE}${player.name}")
         }
 
+        if (checkIfExpired()) {
+            lore.add("${ChatColor.RED}Spóźniłeś się! Zlecenie wygasło")
+        }
+
+        else lore.add("${ChatColor.RED}Czas do wygaśnięcia: ${ChatColor.WHITE}$expireTime")
+
         data.lore = lore
         note.itemMeta = data
     }
@@ -78,12 +83,18 @@ class QuestModel constructor(
             return false
         }
 
+        if (checkIfExpired()) {
+            player.sendMessage("${ChatColor.RED}Spóźniłeś się! Zlecenie wygasło...")
+
+            return true
+        }
+
         if (type == QuestType.ITEM) {
             UsefulMethods.updateItemQuestNoteNBT(this, player, note)
         }
 
         for (target in targets) {
-            val itemName = target.key
+            val itemName = target.key.toUpperCase()
             val amount = target.value
 
             val itemNbt = NBTItem(note)
@@ -94,8 +105,13 @@ class QuestModel constructor(
             if (amount > progress) {
                 return false
             }
+        }
 
-            if (type == QuestType.ITEM) {
+        if (type == QuestType.ITEM) {
+            for (target in targets) {
+                val itemName = target.key.toUpperCase()
+                val amount = target.value
+
                 val material: Material
                 try { material = Material.valueOf(itemName) }
                 catch (exception: IllegalArgumentException) {
@@ -105,18 +121,18 @@ class QuestModel constructor(
                 }
 
                 val targetItem = ItemStack(material, amount)
-                val others = player.inventory.removeItem(targetItem)
-                if (others.isNotEmpty()) {
-                    //TODO; The player didn't have enough resources! But this shouldn't happen
-                }
+                player.inventory.removeItem(targetItem)
             }
         }
 
-        this.giveReward(player, note)
+        this.giveReward(player)
+
+        player.sendMessage("${ChatColor.GREEN}Pomyślnie ukończyłeś zadanie ${ChatColor.GOLD}${name}${ChatColor.GREEN}!")
+
         return true
     }
 
-    private fun giveReward(player: Player, note: ItemStack) {
+    private fun giveReward(player: Player) {
         for (reward in rewards) {
             val itemName = reward.key
             val amount = reward.value

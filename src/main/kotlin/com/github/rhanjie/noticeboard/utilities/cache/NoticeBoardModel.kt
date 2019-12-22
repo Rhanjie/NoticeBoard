@@ -1,5 +1,6 @@
 package com.github.rhanjie.noticeboard.utilities.cache
 
+import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import de.tr7zw.nbtapi.NBTItem
@@ -15,9 +16,7 @@ import java.sql.ResultSet
 import java.sql.SQLException
 import java.time.LocalDateTime
 
-class NoticeBoardModel constructor(val id: Int) {
-    private val size = 27
-
+class NoticeBoardModel constructor(val id: Int, private val size: Int) {
     private val orders = mutableMapOf<Int, QuestModel>()
     val window: Inventory = Bukkit.createInventory(
         null, InventoryType.CHEST, "${ChatColor.GREEN}Tablica ogłoszeń")
@@ -73,6 +72,11 @@ class NoticeBoardModel constructor(val id: Int) {
             for (reward in quest.rewards) {
                 lore.add("- ${ChatColor.BLUE}${reward.value} ${reward.key.toLowerCase()}")
             }
+
+            val mainConfig = NoticeBoard.access.config
+            val expireTime = mainConfig.getInt("NoticeBoard.QuestExpireTime")
+
+            lore.add("${ChatColor.RED}Czas do wygaśnięcia: ${ChatColor.WHITE}$expireTime godziny")
 
             data.lore = lore
             item.itemMeta = data

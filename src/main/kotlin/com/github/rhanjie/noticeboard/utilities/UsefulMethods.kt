@@ -15,6 +15,7 @@ import org.bukkit.inventory.ItemStack
 import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 class UsefulMethods {
     companion object {
@@ -48,8 +49,10 @@ class UsefulMethods {
             }
 
             val noticeBoards = plugin.noticeBoards
+
             val id = resultSet.getInt(1)
-            noticeBoards[location] = NoticeBoardModel(id)
+            val size = plugin.config.getInt("NoticeBoard.NoticeAmount")
+            noticeBoards[location] = NoticeBoardModel(id, size)
 
             return true
         }
@@ -66,10 +69,10 @@ class UsefulMethods {
             preparedStatement.setInt(2, noticeBoardId)
             preparedStatement.setString(3, playerUUID)
 
-            val config = NoticeBoard.access.config
-            val currentTime = LocalDateTime.now()
+            val config = plugin.config
+            var currentTime = LocalDateTime.now()
             val additionalHours = config.getLong("NoticeBoard.QuestExpireTime")
-            currentTime.plusHours(additionalHours)
+            currentTime = currentTime.plusHours(additionalHours)
 
             val timestamp = Timestamp.valueOf(currentTime)
             preparedStatement.setTimestamp(4, timestamp)
@@ -86,7 +89,12 @@ class UsefulMethods {
             val activeQuests = plugin.activeQuests
             val id = resultSet.getInt(1)
 
-            quest.addPlayer(playerUUID)
+            val hours = config.getLong("NoticeBoard.QuestExpireTime")
+            val expireTime = LocalTime.now().plusHours(hours)
+            Bukkit.getLogger().warning("${LocalTime.now()} + $hours = $expireTime")
+
+            quest.playerUuid = playerUUID
+            quest.expireTime = expireTime
             activeQuests[id] = quest
 
             return id
@@ -148,11 +156,11 @@ class UsefulMethods {
         }
 
         fun getQuestFromConfig(id: Int, name: String): QuestModel? {
-            val config = ConfigManager.questConfiguration
-            config ?: return null
+            val questConfig = ConfigManager.questConfiguration
+            questConfig ?: return null
 
             val prefix = "Quests.$name"
-            val rawType = config.getString("$prefix.type")
+            val rawType = questConfig.getString("$prefix.type")
 
             val type: QuestType?
             rawType ?: return null
@@ -164,19 +172,19 @@ class UsefulMethods {
 
             type ?: return null
 
-            val description = config.getString("$prefix.lore")
+            val description = questConfig.getString("$prefix.lore")
             val targets = mutableMapOf<String, Int>()
-            val targetsSection = config.getConfigurationSection("$prefix.target")!!.getKeys(false)
+            val targetsSection = questConfig.getConfigurationSection("$prefix.target")!!.getKeys(false)
             for (target in targetsSection) {
-                val rewardAmount = config.getInt("$prefix.target.$target")
+                val rewardAmount = questConfig.getInt("$prefix.target.${target.toUpperCase()}")
 
                 targets[target] = rewardAmount
             }
 
             val rewardItems = mutableMapOf<String, Int>()
-            val rewardsSection = config.getConfigurationSection("$prefix.reward")!!.getKeys(false)
+            val rewardsSection = questConfig.getConfigurationSection("$prefix.reward")!!.getKeys(false)
             for (rewardType in rewardsSection) {
-                val rewardAmount = config.getInt("$prefix.reward.$rewardType")
+                val rewardAmount = questConfig.getInt("$prefix.reward.$rewardType")
 
                 rewardItems[rewardType] = rewardAmount
             }
@@ -207,7 +215,8 @@ class UsefulMethods {
 
             val targets = quest.targets
             for (target in targets) {
-                val material = Material.valueOf(target.key)
+                val materialName = target.key.toUpperCase()
+                val material = Material.valueOf(materialName)
 
                 var sum = 0
                 val foundItems = inventory.all(material)
@@ -215,7 +224,7 @@ class UsefulMethods {
                     sum += foundItem.value.amount
                 }
 
-                itemNbt.setInteger("quest_${target.key}", sum)
+                itemNbt.setInteger("quest_$materialName", sum)
             }
 
             return itemNbt.item

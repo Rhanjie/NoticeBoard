@@ -33,6 +33,7 @@ class PluginCommands : CommandExecutor {
             append("--- [LISTA KOMEND] ---\n")
             append("${ChatColor.GREEN}/nb help\n")
             append("${ChatColor.GREEN}/nb info\n")
+            append("${ChatColor.GREEN}/stworztablice\n")
         }
 
         sender.sendMessage(help.toString())

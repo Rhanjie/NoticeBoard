@@ -1,10 +1,5 @@
 package com.github.rhanjie.noticeboard
 
-import com.comphenix.protocol.PacketType
-import com.comphenix.protocol.ProtocolLibrary
-import com.comphenix.protocol.events.PacketAdapter
-import com.comphenix.protocol.events.PacketEvent
-import com.comphenix.protocol.wrappers.EnumWrappers
 import com.github.rhanjie.noticeboard.commands.CreateNoticeBoardCommand
 import com.github.rhanjie.noticeboard.commands.PluginCommands
 import com.github.rhanjie.noticeboard.listeners.*
@@ -17,7 +12,6 @@ import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.*
-
 
 class NoticeBoard : JavaPlugin() {
     companion object {
@@ -33,7 +27,7 @@ class NoticeBoard : JavaPlugin() {
 
     override fun onEnable() {
         access = this
-        version = "1.0-SNAPSHOT"
+        version = "1.0"
 
         ConfigManager.loadAll()
 
@@ -44,7 +38,9 @@ class NoticeBoard : JavaPlugin() {
         this.saveNoticeBoardsToCache()
         this.saveActiveQuestsToCache()
 
-        val minute = 1200L.toInt()
+        val minute = 1200
+        val time = config.getInt("NoticeBoard.ResetNoticesTime") * 60
+
         this.server.scheduler.scheduleSyncRepeatingTask(this, {
             Bukkit.getLogger().info("[NoticeBoard] Odświeżam zlecenia na tablicach ogloszeń!")
 
@@ -55,7 +51,7 @@ class NoticeBoard : JavaPlugin() {
             for (quest in activeQuests.values) {
                 quest.checkIfExpired()
             }
-        }, 0, (minute * 15).toLong())
+        }, 0, (minute * time).toLong())
     }
 
     private fun initMySQL() {
@@ -99,7 +95,6 @@ class NoticeBoard : JavaPlugin() {
         manager.registerEvents(NoticeBoardClickListener(), this)
         manager.registerEvents(NoticeBoardRemoveListener(), this)
         manager.registerEvents(TakeOrderListener(), this)
-        manager.registerEvents(UpdateItemQuestListener(), this)
         manager.registerEvents(UpdateQuestItemListener(), this)
         manager.registerEvents(MobKillListener(), this)
     }
@@ -160,7 +155,8 @@ class NoticeBoard : JavaPlugin() {
                 continue
             }
 
-            noticeBoards[location] = NoticeBoardModel(id)
+            val size = config.getInt("NoticeBoard.NoticeAmount")
+            noticeBoards[location] = NoticeBoardModel(id, size)
         }
     }
 
@@ -173,6 +169,7 @@ class NoticeBoard : JavaPlugin() {
             val noticeBoardId = data.getInt("notice_board_id")
             val name = data.getString("name")
             val playerUuid = data.getString("owner_id")
+            val expireTime = data.getTimestamp("remove_at").toLocalDateTime().toLocalTime()
 
             if (activeQuests.containsKey(id)) {
                 Bukkit.getLogger().warning("[NoticeBoard] Znaleziono zdublowane zadania w bazie danych!!")
@@ -188,7 +185,8 @@ class NoticeBoard : JavaPlugin() {
                 continue
             }
 
-            quest.addPlayer(playerUuid)
+            quest.playerUuid = playerUuid
+            quest.expireTime = expireTime
             activeQuests[id] = quest
         }
     }

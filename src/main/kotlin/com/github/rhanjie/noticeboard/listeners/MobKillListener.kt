@@ -43,19 +43,18 @@ class MobKillListener : Listener {
                 continue
             }
 
-            val entityType = deadEntity.type.toString()
+            val entityName = deadEntity.name.toUpperCase()
             val targets = quest.targets
-            if (!targets.containsKey(entityType)) {
+            if (!targets.containsKey(entityName)) {
                 continue
             }
 
-            val amount = itemNbt.getInteger("quest_$entityType") + 1
-            itemNbt.setInteger("quest_$entityType", amount)
+            val amount = itemNbt.getInteger("quest_$entityName") + 1
+            itemNbt.setInteger("quest_$entityName", amount)
 
             item = itemNbt.item
 
             quest.updateItemDescription(item)
-
             player.inventory.setItem(slot.key, item)
         }
     }

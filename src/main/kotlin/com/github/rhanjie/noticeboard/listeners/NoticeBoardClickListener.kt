@@ -84,8 +84,6 @@ class NoticeBoardClickListener: Listener {
 
             UsefulMethods.removeActiveQuest(questId)
             player.inventory.setItemInMainHand(ItemStack(Material.AIR))
-
-            player.sendMessage("${ChatColor.GREEN}Pomyślnie ukończyłeś zadanie ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
         }
     }
 
