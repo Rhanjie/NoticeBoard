@@ -16,10 +16,10 @@ import org.bukkit.event.inventory.InventoryClickEvent
 class TakeOrderListener : Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     fun onOrderTake(event: InventoryClickEvent) {
-        val entity = event.whoClicked as? Player ?: return
+        val player = event.whoClicked as? Player ?: return
         val inventory = event.clickedInventory ?: return
 
-        val location = entity.getTargetBlock(null, 10).location
+        val location = player.getTargetBlock(null, 10).location
         val noticeBoards = UsefulMethods.getNoticeBoards()
         if (!noticeBoards.containsKey(location)) {
             return
@@ -27,14 +27,20 @@ class TakeOrderListener : Listener {
 
         val noticeBoard = noticeBoards[location]!!
         if (event.clickedInventory != noticeBoard.window) {
+            return
+        }
+
+        val playerId = player.uniqueId.toString()
+        if (!UsefulMethods.checkIfPlayerHasLessQuestsThanMax(playerId)) {
+            player.sendMessage("${ChatColor.RED}Podjąłeś się już maksymalnej liczby zadań!")
+            player.sendMessage("${ChatColor.RED}Wykonaj je albo poczekaj aż wygasną, aby wziąć nowe")
+
             event.isCancelled = true
             return
         }
 
-        //TODO: Check if the player has less quests than two
-
-        if (entity.inventory.itemInMainHand.type != Material.AIR) {
-            entity.sendMessage("${ChatColor.RED}Musisz mieć wolną rękę, aby podjąć się zlecenia!")
+        if (player.inventory.itemInMainHand.type != Material.AIR) {
+            player.sendMessage("${ChatColor.RED}Musisz mieć wolną rękę, aby podjąć się zlecenia!")
 
             event.isCancelled = true
             return
@@ -48,18 +54,18 @@ class TakeOrderListener : Listener {
         event.isCancelled = true
 
         val noticeBoardId = noticeBoard.id
-        val playerUuid = entity.uniqueId.toString()
+        val playerUuid = player.uniqueId.toString()
         val quest = noticeBoard.getQuest(event.slot)
 
         if (quest == null) {
-            entity.sendMessage("${ChatColor.RED}Nie udało się zebrać zlecenia! Zgłoś ten błąd administratorowi!")
+            player.sendMessage("${ChatColor.RED}Nie udało się zebrać zlecenia! Zgłoś ten błąd administratorowi!")
 
             return
         }
 
         val id = UsefulMethods.activateQuest(quest, noticeBoardId, playerUuid)
         if (id == -1) {
-            entity.sendMessage("${ChatColor.RED}Nie udało się zebrać zlecenia! Zgłoś ten błąd administratorowi!")
+            player.sendMessage("${ChatColor.RED}Nie udało się zebrać zlecenia! Zgłoś ten błąd administratorowi!")
 
             return
         }
@@ -78,8 +84,8 @@ class TakeOrderListener : Listener {
 
         quest.updateItemDescription(item)
         noticeBoard.takeOrder(event.slot)
-        entity.inventory.setItemInMainHand(item)
+        player.inventory.setItemInMainHand(item)
 
-        entity.sendMessage("${ChatColor.GREEN}Podjąłeś się zadania ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
+        player.sendMessage("${ChatColor.GREEN}Podjąłeś się zadania ${ChatColor.GOLD}${quest.name}${ChatColor.GREEN}!")
     }
 }

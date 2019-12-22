@@ -44,41 +44,18 @@ class NoticeBoard : JavaPlugin() {
         this.saveNoticeBoardsToCache()
         this.saveActiveQuestsToCache()
 
-        ProtocolLibrary.getProtocolManager().addPacketListener(object:PacketAdapter(this, PacketType.Play.Client.CLIENT_COMMAND) {
-            override fun onPacketReceiving(event: PacketEvent){
-                if (event.packet.clientCommands.read(0) == EnumWrappers.ClientCommand.OPEN_INVENTORY_ACHIEVEMENT) {
-                    val player = event.player
-
-                    //TODO: Update quest notes
-                    player.sendMessage("ProtocolLibrary onPacketReceiving")
-                }
-
-                event.player.sendMessage("ProtocolLibrary packetEvent")
-            }
-        })
-
-        ProtocolLibrary.getProtocolManager().addPacketListener(
-            object : PacketAdapter(this, PacketType.Play.Client.CHAT) {
-                override fun onPacketReceiving(event: PacketEvent) {
-                    val packet = event.packet
-                    val message = packet.strings.read(0)
-                    event.player.sendMessage("ProtocolLibrary [TEST] packetEvent! '$message'")
-                }
-            }
-        )
-
         val minute = 1200L.toInt()
         this.server.scheduler.scheduleSyncRepeatingTask(this, {
-            Bukkit.getLogger().info("[NoticeBoard] Sprawdzam, czy moge odswiezyc zlecenia w tablicy ogloszen!")
+            Bukkit.getLogger().info("[NoticeBoard] Odświeżam zlecenia na tablicach ogloszeń!")
 
             for (noticeBoard in noticeBoards.values) {
-                noticeBoard.checkIfOrdersShouldBeRegenerated()
+                noticeBoard.generateNewOrders()
             }
 
             for (quest in activeQuests.values) {
                 quest.checkIfExpired()
             }
-        }, (minute * 15).toLong(), (minute * 15).toLong())
+        }, 0, (minute * 15).toLong())
     }
 
     private fun initMySQL() {
@@ -106,8 +83,7 @@ class NoticeBoard : JavaPlugin() {
         val createNoticeBoardQuestsListTable =
             "CREATE TABLE IF NOT EXISTS notice_board_quests(id INT AUTO_INCREMENT NOT NULL PRIMARY KEY, " +
             "name VARCHAR(50) NOT NULL, notice_board_id INT NOT NULL, owner_id VARCHAR(100) NOT NULL, " +
-            "created_at DATETIME NOT NULL, remove_at DATETIME NOT NULL, " +
-            "FOREIGN KEY(notice_board_id) REFERENCES notice_boards(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+            "created_at DATETIME NOT NULL, remove_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
         databaseManager.updateQuery().setQuery(createNoticeBoardQuestsListTable)!!.execute()
     }
@@ -124,6 +100,7 @@ class NoticeBoard : JavaPlugin() {
         manager.registerEvents(NoticeBoardRemoveListener(), this)
         manager.registerEvents(TakeOrderListener(), this)
         manager.registerEvents(UpdateItemQuestListener(), this)
+        manager.registerEvents(UpdateQuestItemListener(), this)
         manager.registerEvents(MobKillListener(), this)
     }
 

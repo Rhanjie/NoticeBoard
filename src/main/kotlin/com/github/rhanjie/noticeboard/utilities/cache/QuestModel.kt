@@ -9,10 +9,10 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import java.util.*
 
-
 enum class QuestType { ITEM, KILL }
 class QuestModel constructor(
     val name: String,
+    val desc: String?,
     val type: QuestType,
     val noticeBoardId: Int,
     val targets: MutableMap<String, Int>,
@@ -34,6 +34,14 @@ class QuestModel constructor(
         data ?: return
 
         val lore = mutableListOf<String>()
+
+        if (desc != null) {
+            val lines = UsefulMethods.splitLongDescriptionToLines(desc, " ")
+
+            for (line in lines) {
+                lore.add(line)
+            }
+        }
 
         when(type) {
             QuestType.ITEM -> lore.add("${ChatColor.GOLD}Zebrano:")
@@ -70,8 +78,9 @@ class QuestModel constructor(
             return false
         }
 
-        //TODO: Update item nbt if quest type is 'ITEM'
-        UsefulMethods.updateItemQuestNoteNBT(note)
+        if (type == QuestType.ITEM) {
+            UsefulMethods.updateItemQuestNoteNBT(this, player, note)
+        }
 
         for (target in targets) {
             val itemName = target.key

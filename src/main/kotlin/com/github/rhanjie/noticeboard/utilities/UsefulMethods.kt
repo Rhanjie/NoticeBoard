@@ -5,11 +5,16 @@ import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import com.github.rhanjie.noticeboard.utilities.cache.QuestModel
 import com.github.rhanjie.noticeboard.utilities.cache.QuestType
+import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import java.sql.ResultSet
+import java.sql.Timestamp
+import java.time.LocalDateTime
 
 class UsefulMethods {
     companion object {
@@ -53,15 +58,21 @@ class UsefulMethods {
             val query = databaseManager.updateQuery() as UpdateQuery
             val preparedStatement = query.setQuery(
                 "INSERT INTO notice_board_quests (name, notice_board_id, owner_id, created_at, remove_at) " +
-                        "VALUES (?, ?, ?, now(), now()) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
+                        "VALUES (?, ?, ?, now(), ?) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
 
             preparedStatement ?: return -1
 
             preparedStatement.setString(1, quest.name)
             preparedStatement.setInt(2, noticeBoardId)
             preparedStatement.setString(3, playerUUID)
-            //TODO: Set lifetime
-            //preparedStatement.setTimestamp(3, )
+
+            val config = NoticeBoard.access.config
+            val currentTime = LocalDateTime.now()
+            val additionalHours = config.getLong("NoticeBoard.QuestExpireTime")
+            currentTime.plusHours(additionalHours)
+
+            val timestamp = Timestamp.valueOf(currentTime)
+            preparedStatement.setTimestamp(4, timestamp)
 
             query.execute()
 
@@ -153,6 +164,7 @@ class UsefulMethods {
 
             type ?: return null
 
+            val description = config.getString("$prefix.lore")
             val targets = mutableMapOf<String, Int>()
             val targetsSection = config.getConfigurationSection("$prefix.target")!!.getKeys(false)
             for (target in targetsSection) {
@@ -169,7 +181,18 @@ class UsefulMethods {
                 rewardItems[rewardType] = rewardAmount
             }
 
-            return QuestModel(name, type, id, targets, rewardItems)
+            return QuestModel(name, description, type, id, targets, rewardItems)
+        }
+
+        fun checkIfPlayerHasLessQuestsThanMax(playerUUID: String): Boolean {
+            val activeQuests = plugin.activeQuests
+            val filteredQuests = activeQuests.filterValues {
+                it.playerUuid == playerUUID
+            }
+
+            val maxQuests = plugin.config.getInt("NoticeBoard.PlayerMaxQuests")
+
+            return filteredQuests.size < maxQuests
         }
 
         fun getAllQuestNotesFromInventory(): List<ItemStack> {
@@ -178,8 +201,46 @@ class UsefulMethods {
             return listOf()
         }
 
-        fun updateItemQuestNoteNBT(note: ItemStack) {
-            //TODO: Finish it
+        fun updateItemQuestNoteNBT(quest: QuestModel, player: Player, note: ItemStack): ItemStack {
+            val itemNbt = NBTItem(note)
+            val inventory = player.inventory
+
+            val targets = quest.targets
+            for (target in targets) {
+                val material = Material.valueOf(target.key)
+
+                var sum = 0
+                val foundItems = inventory.all(material)
+                for (foundItem in foundItems) {
+                    sum += foundItem.value.amount
+                }
+
+                itemNbt.setInteger("quest_${target.key}", sum)
+            }
+
+            return itemNbt.item
+        }
+
+        fun splitLongDescriptionToLines(text: String, splitter: String): List<String> {
+            val words = text.split(splitter)
+            val lines = mutableListOf<String>()
+
+            var i = 0
+            var line = "${ChatColor.GOLD}Opis: ${ChatColor.WHITE}"
+
+            for (word in words) {
+                line += "$word "
+
+                if (++i > 4) {
+                    lines.add(line)
+
+                    line = "${ChatColor.WHITE} "
+                    i = 0
+                }
+            }
+
+            lines.add(line)
+            return lines
         }
     }
 }

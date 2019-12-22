@@ -34,20 +34,7 @@ class NoticeBoardModel constructor(val id: Int) {
         return orders[slot]
     }
 
-    fun checkIfOrdersShouldBeRegenerated() {
-        //TODO: Not important thing in current moment
-        /*val currentTime = LocalDateTime.now()
-        val extraHours = 2L
-
-        val resultSet: ResultSet? = null
-        val time = resultSet?.getTimestamp("last_tax_date")?.toLocalDateTime()?.plusHours(extraHours)
-
-        if (currentTime.isAfter(time)) {
-
-        }*/
-    }
-
-    private fun generateNewOrders() {
+    fun generateNewOrders() {
         orders.clear()
         window.clear()
 
@@ -64,6 +51,14 @@ class NoticeBoardModel constructor(val id: Int) {
 
             data.setDisplayName("${ChatColor.BLUE}${quest.name} #$i")
             val lore = mutableListOf<String>()
+
+            if (quest.desc != null) {
+                val lines = UsefulMethods.splitLongDescriptionToLines(quest.desc, " ")
+
+                for (line in lines) {
+                    lore.add(line)
+                }
+            }
 
             when(quest.type) {
                 QuestType.ITEM -> lore.add("${ChatColor.GOLD}Zdobądź:")

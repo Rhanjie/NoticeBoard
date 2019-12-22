@@ -3,6 +3,7 @@ package com.github.rhanjie.noticeboard.listeners
 import com.github.rhanjie.noticeboard.NoticeBoard
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
+import com.github.rhanjie.noticeboard.utilities.cache.QuestType
 import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.ChatColor
 import org.bukkit.Material
@@ -11,6 +12,7 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerInteractEvent
+import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
 
 class NoticeBoardClickListener: Listener {
@@ -19,8 +21,12 @@ class NoticeBoardClickListener: Listener {
         val noticeBoard = this.onValidate(event)
         noticeBoard ?: return
 
+        if (event.hand == EquipmentSlot.OFF_HAND) {
+            return
+        }
+
         val player = event.player
-        val item = event.item
+        var item = event.item
         if (item == null || item.type != Material.PAPER) {
             player.openInventory(noticeBoard.window)
 
@@ -46,9 +52,32 @@ class NoticeBoardClickListener: Listener {
                 return
             }
 
+            if (quest.type == QuestType.ITEM) {
+                val inventory = player.inventory
+
+                val targets = quest.targets
+                for (target in targets) {
+                    val material = Material.valueOf(target.key)
+
+                    var sum = 0
+                    val foundItems = inventory.all(material)
+                    for (foundItem in foundItems) {
+                        sum += foundItem.value.amount
+                    }
+
+                    itemNbt.setInteger("quest_${target.key}", sum)
+                }
+
+                item = itemNbt.item
+                item ?: return
+            }
+
             val isFinished = quest.checkProgressAndFinish(player, item)
             if (!isFinished) {
                 player.sendMessage("${ChatColor.RED}Nie spełniłeś wszystkich warunków, aby ukończyć to zadanie!")
+
+                quest.updateItemDescription(item)
+                player.inventory.setItemInMainHand(item)
 
                 return
             }

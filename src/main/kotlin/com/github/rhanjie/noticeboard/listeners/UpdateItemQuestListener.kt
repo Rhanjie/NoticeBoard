@@ -4,9 +4,11 @@ import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.QuestType
 import de.tr7zw.nbtapi.NBTItem
 import org.bukkit.Material
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.inventory.InventoryInteractEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 
 class UpdateItemQuestListener: Listener {
@@ -58,13 +60,4 @@ class UpdateItemQuestListener: Listener {
             player.inventory.setItem(slot.key, item)
         }
     }
-
-    /*
-        class PacketMapChunk(chunk: org.bukkit.Chunk) {
-        private val chunk: Chunk = (chunk as CraftChunk).handle
-
-        fun send(player: Player) {
-           (player as CraftPlayer).handle.playerConnection.sendPacket(PacketPlayOutMapChunk(chunk, 20))
-        }
-    */
 }
