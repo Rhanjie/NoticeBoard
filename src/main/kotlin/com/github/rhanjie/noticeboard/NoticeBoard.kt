@@ -169,7 +169,7 @@ class NoticeBoard : JavaPlugin() {
             val noticeBoardId = data.getInt("notice_board_id")
             val name = data.getString("name")
             val playerUuid = data.getString("owner_id")
-            val expireTime = data.getTimestamp("remove_at").toLocalDateTime().toLocalTime()
+            val expireTime = data.getTimestamp("remove_at").toLocalDateTime()
 
             if (activeQuests.containsKey(id)) {
                 Bukkit.getLogger().warning("[NoticeBoard] Znaleziono zdublowane zadania w bazie danych!!")

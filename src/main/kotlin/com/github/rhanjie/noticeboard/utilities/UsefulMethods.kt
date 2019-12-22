@@ -15,7 +15,6 @@ import org.bukkit.inventory.ItemStack
 import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 class UsefulMethods {
     companion object {
@@ -90,7 +89,7 @@ class UsefulMethods {
             val id = resultSet.getInt(1)
 
             val hours = config.getLong("NoticeBoard.QuestExpireTime")
-            val expireTime = LocalTime.now().plusHours(hours)
+            val expireTime = LocalDateTime.now().plusHours(hours)
 
             quest.playerUuid = playerUUID
             quest.expireTime = expireTime

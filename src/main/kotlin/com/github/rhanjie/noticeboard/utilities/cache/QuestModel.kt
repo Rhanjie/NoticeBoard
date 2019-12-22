@@ -7,7 +7,7 @@ import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
-import java.time.LocalTime
+import java.time.LocalDateTime
 import java.util.*
 
 enum class QuestType { ITEM, KILL }
@@ -20,12 +20,12 @@ class QuestModel constructor(
     val rewards: MutableMap<String, Int>) {
 
     var playerUuid = ""
-    var expireTime: LocalTime? = null
+    var expireTime: LocalDateTime? = null
 
     fun checkIfExpired(): Boolean {
         expireTime ?: return false
 
-        return LocalTime.now().isAfter(expireTime)
+        return LocalDateTime.now().isAfter(expireTime)
     }
 
     fun updateItemDescription(note: ItemStack) {
@@ -71,7 +71,7 @@ class QuestModel constructor(
             lore.add("${ChatColor.RED}Spóźniłeś się! Zlecenie wygasło")
         }
 
-        else lore.add("${ChatColor.RED}Czas do wygaśnięcia: ${ChatColor.WHITE}$expireTime")
+        else lore.add("${ChatColor.RED}Czas do wygaśnięcia: ${ChatColor.WHITE}${expireTime!!.toLocalTime()}")
 
         data.lore = lore
         note.itemMeta = data
