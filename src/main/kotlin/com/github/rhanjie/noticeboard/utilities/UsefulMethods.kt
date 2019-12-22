@@ -91,7 +91,6 @@ class UsefulMethods {
 
             val hours = config.getLong("NoticeBoard.QuestExpireTime")
             val expireTime = LocalTime.now().plusHours(hours)
-            Bukkit.getLogger().warning("${LocalTime.now()} + $hours = $expireTime")
 
             quest.playerUuid = playerUUID
             quest.expireTime = expireTime
