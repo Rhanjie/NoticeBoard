@@ -25,7 +25,7 @@ class CreateNoticeBoardCommand : CommandExecutor {
         }
 
         val ignoredMaterials = setOf(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR,
-            Material.GRASS, Material.CHORUS_FLOWER, Material.MAGENTA_STAINED_GLASS_PANE)
+            Material.GRASS, Material.CHORUS_FLOWER, Material.INFESTED_CHISELED_STONE_BRICKS)
         val block = sender.getTargetBlock(ignoredMaterials, 10)
         val location = block.location
         location.y += 1
@@ -37,7 +37,7 @@ class CreateNoticeBoardCommand : CommandExecutor {
             return false
         }
 
-        location.block.type = Material.MAGENTA_STAINED_GLASS_PANE
+        location.block.type = Material.INFESTED_CHISELED_STONE_BRICKS
 
         UsefulMethods.addNoticeBoard(location)
         sender.sendMessage("${ChatColor.GREEN}Stworzyłeś tablicę ogłoszeń!")

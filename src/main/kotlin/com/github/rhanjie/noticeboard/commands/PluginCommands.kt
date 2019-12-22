@@ -12,13 +12,18 @@ class PluginCommands : CommandExecutor {
         if (args.isEmpty())
             return this.helpCommand(sender)
 
+        val argument = args[0].toLowerCase()
+        if (argument == "r" || argument == "reload") {
+            return this.reloadCommand(sender)
+        }
+
         if (sender !is Player) {
             sender.sendMessage("Tylko gracz może używać komend tego pluginu")
 
             return false
         }
 
-        when (args[0].toLowerCase()) {
+        when (argument) {
             "h", "help"         -> return this.helpCommand(sender)
             "i", "info"         -> return this.infoCommand(sender)
 
@@ -33,6 +38,7 @@ class PluginCommands : CommandExecutor {
             append("--- [LISTA KOMEND] ---\n")
             append("${ChatColor.GREEN}/nb help\n")
             append("${ChatColor.GREEN}/nb info\n")
+            append("${ChatColor.GREEN}/nb reload\n")
             append("${ChatColor.GREEN}/stworztablice\n")
         }
 
@@ -40,7 +46,6 @@ class PluginCommands : CommandExecutor {
         return true
     }
 
-    /******************************************************************************************************************/
     private fun infoCommand(player: Player): Boolean {
         //DO NOT MODIFY THIS METHOD
 
@@ -53,6 +58,13 @@ class PluginCommands : CommandExecutor {
         }
 
         player.sendMessage(help.toString())
+        return true
+    }
+
+    private fun reloadCommand(sender: CommandSender): Boolean {
+        NoticeBoard.access.reload()
+
+        sender.sendMessage("${ChatColor.GOLD}[NoticeBoard] ${ChatColor.GREEN}Plugin został przeładowany!")
         return true
     }
 }

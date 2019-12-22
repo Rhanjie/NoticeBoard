@@ -28,11 +28,13 @@ class NoticeBoardRemoveListener: Listener {
 
         val location = event.block.location
         UsefulMethods.removeNoticeBoard(location)
+
+        player.sendMessage("${ChatColor.GREEN}Usunąłeś tablicę ogłoszeń!")
     }
 
     private fun onValidate(event: BlockBreakEvent): Boolean {
         val block = event.block
-        if (block.type != Material.MAGENTA_STAINED_GLASS_PANE) {
+        if (block.type != Material.INFESTED_CHISELED_STONE_BRICKS) {
             return false
         }
 

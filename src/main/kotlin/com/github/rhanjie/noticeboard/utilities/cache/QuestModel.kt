@@ -7,8 +7,10 @@ import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.*
+import kotlin.math.abs
 
 enum class QuestType { ITEM, KILL }
 class QuestModel constructor(
@@ -67,11 +69,16 @@ class QuestModel constructor(
             lore.add("${ChatColor.GOLD}Wykonawca: ${ChatColor.BLUE}${player.name}")
         }
 
-        if (checkIfExpired()) {
-            lore.add("${ChatColor.RED}Spóźniłeś się! Zlecenie wygasło")
+        if (!checkIfExpired()) {
+            val remainingTime = Duration.between(expireTime, LocalDateTime.now())
+            val seconds = abs(remainingTime.seconds)
+            val text = String.format("%d:%02d:%02d",
+                seconds / 3600, (seconds % 3600) / 60, (seconds % 60))
+
+            lore.add("${ChatColor.RED}Czas do wygaśnięcia: ${ChatColor.WHITE}${text}")
         }
 
-        else lore.add("${ChatColor.RED}Czas do wygaśnięcia: ${ChatColor.WHITE}${expireTime!!.toLocalTime()}")
+        else lore.add("${ChatColor.RED}Spóźniłeś się! Zlecenie wygasło")
 
         data.lore = lore
         note.itemMeta = data

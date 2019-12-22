@@ -93,7 +93,7 @@ class NoticeBoardClickListener: Listener {
         }
 
         val block = event.clickedBlock
-        if (block == null || block.type != Material.MAGENTA_STAINED_GLASS_PANE) {
+        if (block == null || block.type != Material.INFESTED_CHISELED_STONE_BRICKS) {
             return null
         }
 

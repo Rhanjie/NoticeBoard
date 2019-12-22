@@ -10,6 +10,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
 
 
@@ -18,6 +19,7 @@ class TakeOrderListener : Listener {
     fun onOrderTake(event: InventoryClickEvent) {
         val player = event.whoClicked as? Player ?: return
         val inventory = event.clickedInventory ?: return
+        val action = event.action
 
         val location = player.getTargetBlock(null, 10).location
         val noticeBoards = UsefulMethods.getNoticeBoards()
@@ -25,10 +27,23 @@ class TakeOrderListener : Listener {
             return
         }
 
+        if (action == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+            event.isCancelled = true
+
+            return
+        }
+
         val noticeBoard = noticeBoards[location]!!
         if (event.clickedInventory != noticeBoard.window) {
             return
         }
+
+        if (action != InventoryAction.PICKUP_ALL) {
+            event.isCancelled = true
+
+            return
+        }
+
 
         val playerId = player.uniqueId.toString()
         if (!UsefulMethods.checkIfPlayerHasLessQuestsThanMax(playerId)) {

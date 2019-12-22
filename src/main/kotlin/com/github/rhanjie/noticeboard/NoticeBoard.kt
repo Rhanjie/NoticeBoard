@@ -27,7 +27,7 @@ class NoticeBoard : JavaPlugin() {
 
     override fun onEnable() {
         access = this
-        version = "1.0"
+        version = "1.1"
 
         ConfigManager.loadAll()
 
@@ -52,6 +52,19 @@ class NoticeBoard : JavaPlugin() {
                 quest.checkIfExpired()
             }
         }, 0, (minute * time).toLong())
+    }
+
+    fun reload() {
+        this.reloadConfig()
+        ConfigManager.loadAll()
+
+        noticeBoards.clear()
+        activeQuests.clear()
+
+        this.initMySQL()
+
+        this.saveNoticeBoardsToCache()
+        this.saveActiveQuestsToCache()
     }
 
     private fun initMySQL() {

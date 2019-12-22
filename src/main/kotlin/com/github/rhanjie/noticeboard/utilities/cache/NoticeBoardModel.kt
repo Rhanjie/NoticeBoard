@@ -19,7 +19,7 @@ import java.time.LocalDateTime
 class NoticeBoardModel constructor(val id: Int, private val size: Int) {
     private val orders = mutableMapOf<Int, QuestModel>()
     val window: Inventory = Bukkit.createInventory(
-        null, InventoryType.CHEST, "${ChatColor.GREEN}Tablica ogłoszeń")
+        null, InventoryType.CHEST, "${ChatColor.GOLD}Tablica ogłoszeń")
 
     init {
         this.generateNewOrders()
@@ -37,6 +37,7 @@ class NoticeBoardModel constructor(val id: Int, private val size: Int) {
         orders.clear()
         window.clear()
 
+        val freeSlots = (0 until window.size).toMutableList()
         for (i in 0..size) {
             val item = ItemStack(Material.PAPER, 1)
             val data = item.itemMeta as ItemMeta
@@ -81,8 +82,11 @@ class NoticeBoardModel constructor(val id: Int, private val size: Int) {
             data.lore = lore
             item.itemMeta = data
 
-            orders[i] = quest
-            window.addItem(item)
+            val randomSlot = freeSlots.random()
+            orders[randomSlot] = quest
+
+            window.setItem(randomSlot, item)
+            freeSlots.remove(randomSlot)
         }
     }
 

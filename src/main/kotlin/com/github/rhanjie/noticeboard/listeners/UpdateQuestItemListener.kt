@@ -8,6 +8,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.inventory.ClickType
 import org.bukkit.event.inventory.InventoryClickEvent
 
 class UpdateQuestItemListener: Listener {
@@ -15,6 +16,14 @@ class UpdateQuestItemListener: Listener {
     fun onPlayerInventoryInteract(event: InventoryClickEvent) {
         val player = event.whoClicked as Player
         val inventory = player.inventory
+
+        if (event.clickedInventory != inventory) {
+            return
+        }
+
+        if (event.click != ClickType.RIGHT) {
+            return
+        }
 
         val slot = event.slot
         var item = event.currentItem
@@ -40,26 +49,24 @@ class UpdateQuestItemListener: Listener {
             return
         }
 
-        if (quest.type != QuestType.ITEM) {
-            return
-        }
+        if (quest.type == QuestType.ITEM) {
+            val targets = quest.targets
+            for (target in targets) {
+                val material = Material.valueOf(target.key)
 
-        val targets = quest.targets
-        for (target in targets) {
-            val material = Material.valueOf(target.key)
+                var sum = 0
+                val foundItems = inventory.all(material)
+                for (foundItem in foundItems) {
+                    sum += foundItem.value.amount
+                }
 
-            var sum = 0
-            val foundItems = inventory.all(material)
-            for (foundItem in foundItems) {
-                sum += foundItem.value.amount
+                itemNbt.setInteger("quest_${target.key}", sum)
             }
 
-            itemNbt.setInteger("quest_${target.key}", sum)
+            item = itemNbt.item
         }
 
-        item = itemNbt.item
-
-        quest.updateItemDescription(item)
+        quest.updateItemDescription(item!!)
         player.inventory.setItem(slot, item)
         event.isCancelled = true
     }
