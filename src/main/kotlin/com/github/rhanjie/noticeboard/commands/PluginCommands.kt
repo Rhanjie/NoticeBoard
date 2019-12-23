@@ -62,9 +62,15 @@ class PluginCommands : CommandExecutor {
     }
 
     private fun reloadCommand(sender: CommandSender): Boolean {
-        NoticeBoard.access.reload()
+        if (!sender.hasPermission("NoticeBoard.Admin.Reload")) {
+            sender.sendMessage("${ChatColor.RED}Nie masz uprawnień, aby używać tej komendy!")
 
+            return false
+        }
+
+        NoticeBoard.access.reload()
         sender.sendMessage("${ChatColor.GOLD}[NoticeBoard] ${ChatColor.GREEN}Plugin został przeładowany!")
+
         return true
     }
 }
