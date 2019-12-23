@@ -155,7 +155,14 @@ class QuestModel constructor(
             val rewardItem = ItemStack(material, amount)
             val others = player.inventory.addItem(rewardItem)
             if (others.isNotEmpty()) {
-                //TODO; Do something when inventory can't hold reward
+                val world = player.world
+                val location = player.location
+
+                for (other in others) {
+                    world.dropItem(location, other.value)
+                }
+
+                player.sendMessage("${ChatColor.RED}Twój ekwipunek jest przepełniony, a nagroda wypadła na ziemię!")
             }
         }
     }
