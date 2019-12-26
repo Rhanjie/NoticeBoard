@@ -24,7 +24,7 @@ class UsefulMethods {
         fun addNoticeBoard(location: Location): Boolean {
             location.world ?: return false
 
-            val query = databaseManager.updateQuery() as UpdateQuery
+            val query = databaseManager.updateQuery()
             val preparedStatement = query.setQuery(
                 "INSERT INTO notice_boards (world_uuid, pos_x, pos_y, pos_z) " +
                 "VALUES (?, ?, ?, ?) " +
@@ -57,7 +57,7 @@ class UsefulMethods {
         }
 
         fun activateQuest(quest: QuestModel, noticeBoardId: Int, playerUUID: String): Int {
-            val query = databaseManager.updateQuery() as UpdateQuery
+            val query = databaseManager.updateQuery()
             val preparedStatement = query.setQuery(
                 "INSERT INTO notice_board_quests (name, notice_board_id, owner_id, created_at, remove_at) " +
                         "VALUES (?, ?, ?, now(), ?) ON DUPLICATE KEY UPDATE owner_id = owner_id;")
@@ -99,7 +99,7 @@ class UsefulMethods {
         }
 
         fun removeNoticeBoard(location: Location) {
-            val query = databaseManager.updateQuery() as UpdateQuery
+            val query = databaseManager.updateQuery()
             val preparedStatement = query.setQuery(
                 "DELETE FROM notice_boards WHERE world_uuid = ? AND pos_x = ? AND pos_y = ? AND pos_z = ?;")
 
@@ -117,7 +117,7 @@ class UsefulMethods {
         }
 
         fun removeActiveQuest(id: Int) {
-            val query = databaseManager.updateQuery() as UpdateQuery
+            val query = databaseManager.updateQuery()
             val preparedStatement = query.setQuery(
                 "DELETE FROM notice_board_quests WHERE id = ?")
 
@@ -143,6 +143,12 @@ class UsefulMethods {
             query.execute()
 
             return query.resultSet
+        }
+
+        fun removeAllExpiredQuests() {
+            val query = databaseManager.updateQuery()
+            query.setQuery("DELETE FROM notice_board_quests WHERE remove_at < now();")
+            query.execute()
         }
 
         fun getAllActiveQuestsFromDatabase(): ResultSet? {

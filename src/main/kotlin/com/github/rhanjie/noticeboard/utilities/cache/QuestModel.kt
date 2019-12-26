@@ -147,7 +147,7 @@ class QuestModel constructor(
             val material: Material
             try { material = Material.valueOf(itemName) }
             catch (exception: IllegalArgumentException) {
-                Bukkit.getLogger().warning("[NoticeBoard] Nagroda jest nierozpoznanym przedmiotem! ($itemName)")
+                Bukkit.getLogger().warning("[NoticeBoard] Nagroda '$itemName' jest nierozpoznanym przedmiotem!")
 
                 continue
             }

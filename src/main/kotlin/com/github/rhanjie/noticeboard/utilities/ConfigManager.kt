@@ -2,6 +2,7 @@ package com.github.rhanjie.noticeboard.utilities
 
 import com.github.rhanjie.noticeboard.NoticeBoard
 import org.bukkit.Bukkit
+import org.bukkit.Material
 import org.bukkit.configuration.file.FileConfiguration
 import org.bukkit.configuration.file.YamlConfiguration
 import java.io.File
@@ -12,6 +13,8 @@ class ConfigManager {
         private var config: FileConfiguration = NoticeBoard.access.config
         private lateinit var quests: ArrayList<String>
         private var questsFile: File? = null
+
+        val noticeBoardBlock = Material.CHISELED_STONE_BRICKS
 
         var questConfiguration: YamlConfiguration? = null
 

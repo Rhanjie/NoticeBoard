@@ -1,8 +1,7 @@
 package com.github.rhanjie.noticeboard.commands
 
-import com.github.rhanjie.noticeboard.NoticeBoard
+import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
-import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import org.bukkit.ChatColor
 import org.bukkit.Material
 import org.bukkit.command.Command
@@ -25,7 +24,7 @@ class CreateNoticeBoardCommand : CommandExecutor {
         }
 
         val ignoredMaterials = setOf(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR,
-            Material.GRASS, Material.CHORUS_FLOWER, Material.INFESTED_CHISELED_STONE_BRICKS)
+            Material.GRASS, Material.CHORUS_FLOWER, ConfigManager.noticeBoardBlock)
         val block = sender.getTargetBlock(ignoredMaterials, 10)
         val location = block.location
         location.y += 1
@@ -37,7 +36,7 @@ class CreateNoticeBoardCommand : CommandExecutor {
             return false
         }
 
-        location.block.type = Material.INFESTED_CHISELED_STONE_BRICKS
+        location.block.type = ConfigManager.noticeBoardBlock
 
         UsefulMethods.addNoticeBoard(location)
         sender.sendMessage("${ChatColor.GREEN}Stworzyłeś tablicę ogłoszeń!")

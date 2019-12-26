@@ -1,15 +1,12 @@
 package com.github.rhanjie.noticeboard.listeners
 
-import com.github.rhanjie.noticeboard.NoticeBoard
+import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
-import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import org.bukkit.ChatColor
-import org.bukkit.Material
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
-import org.bukkit.event.player.PlayerInteractEvent
 
 class NoticeBoardRemoveListener: Listener {
     @EventHandler(priority = EventPriority.NORMAL)
@@ -34,7 +31,7 @@ class NoticeBoardRemoveListener: Listener {
 
     private fun onValidate(event: BlockBreakEvent): Boolean {
         val block = event.block
-        if (block.type != Material.INFESTED_CHISELED_STONE_BRICKS) {
+        if (block.type != ConfigManager.noticeBoardBlock) {
             return false
         }
 

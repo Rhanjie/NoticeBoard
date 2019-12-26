@@ -1,6 +1,6 @@
 package com.github.rhanjie.noticeboard.listeners
 
-import com.github.rhanjie.noticeboard.NoticeBoard
+import com.github.rhanjie.noticeboard.utilities.ConfigManager
 import com.github.rhanjie.noticeboard.utilities.UsefulMethods
 import com.github.rhanjie.noticeboard.utilities.cache.NoticeBoardModel
 import com.github.rhanjie.noticeboard.utilities.cache.QuestType
@@ -93,7 +93,7 @@ class NoticeBoardClickListener: Listener {
         }
 
         val block = event.clickedBlock
-        if (block == null || block.type != Material.INFESTED_CHISELED_STONE_BRICKS) {
+        if (block == null || block.type != ConfigManager.noticeBoardBlock) {
             return null
         }
 

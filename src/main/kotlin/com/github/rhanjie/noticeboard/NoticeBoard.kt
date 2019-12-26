@@ -27,7 +27,7 @@ class NoticeBoard : JavaPlugin() {
 
     override fun onEnable() {
         access = this
-        version = "1.1"
+        version = "1.2"
 
         ConfigManager.loadAll()
 
@@ -108,8 +108,9 @@ class NoticeBoard : JavaPlugin() {
         manager.registerEvents(NoticeBoardClickListener(), this)
         manager.registerEvents(NoticeBoardRemoveListener(), this)
         manager.registerEvents(TakeOrderListener(), this)
-        manager.registerEvents(UpdateQuestItemListener(), this)
         manager.registerEvents(MobKillListener(), this)
+        manager.registerEvents(UpdateQuestItemListener(), this)
+        manager.registerEvents(ExplosionProtectListener(), this)
     }
 
     private fun isDatabaseDriverAvailable(): Boolean {
@@ -174,6 +175,8 @@ class NoticeBoard : JavaPlugin() {
     }
 
     private fun saveActiveQuestsToCache() {
+        UsefulMethods.removeAllExpiredQuests()
+
         val data = UsefulMethods.getAllActiveQuestsFromDatabase()
         data?: return
 

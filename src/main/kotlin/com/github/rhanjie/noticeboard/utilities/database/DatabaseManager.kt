@@ -28,11 +28,11 @@ class DatabaseManager constructor(connectionString: String, user: String, passwo
         this.password = password
     }
 
-    fun selectQuery(): Query {
+    fun selectQuery(): SelectQuery {
         return SelectQuery(this)
     }
 
-    fun updateQuery(): Query {
+    fun updateQuery(): UpdateQuery {
         return UpdateQuery(this)
     }
 
