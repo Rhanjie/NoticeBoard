@@ -14,8 +14,7 @@ class ConfigManager {
         private lateinit var quests: ArrayList<String>
         private var questsFile: File? = null
 
-        val noticeBoardBlock = Material.CHISELED_STONE_BRICKS
-
+        val noticeBoardBlock = Material.BLACK_CONCRETE_POWDER
         var questConfiguration: YamlConfiguration? = null
 
         fun get(id: String): Any? {

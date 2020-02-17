@@ -10,7 +10,7 @@ import org.bukkit.event.block.BlockBreakEvent
 
 class NoticeBoardRemoveListener: Listener {
     @EventHandler(priority = EventPriority.NORMAL)
-    public fun onNoticeBoardClick(event: BlockBreakEvent) {
+    public fun onNoticeBoardDestroy(event: BlockBreakEvent) {
         if (!onValidate(event)) {
             return
         }
