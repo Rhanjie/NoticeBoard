@@ -27,7 +27,7 @@ class NoticeBoard : JavaPlugin() {
 
     override fun onEnable() {
         access = this
-        version = "1.2.1"
+        version = "1.3"
 
         ConfigManager.loadAll()
 
