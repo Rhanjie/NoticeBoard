@@ -36,7 +36,13 @@ class ConfigManager {
 
             quests = ArrayList()
             val section = questConfiguration!!.getConfigurationSection("Quests")
-            val keys: Set<String> = section!!.getKeys(false)
+            if (section == null) {
+                Bukkit.getLogger().info("[NoticeBoard] Nie znaleziono żadnych zadań w pliku konfiguracyjnym!")
+
+                return
+            }
+
+            val keys: Set<String> = section.getKeys(false)
             for (key in keys) {
                 Bukkit.getLogger().info("[NoticeBoard] Wczytano quest o nazwie: '$key'")
 
